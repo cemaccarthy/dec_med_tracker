@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Med Tracker">
+<title>Med Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
+
+:root {
+  --bg: #F4EFE3;
+  --bg2: #FFFFFF;
+  --bg3: #E9E1CC;
+  --ink: #1A1A1A;
+  --red: #D7263D;
+  --red-dim: #A11B2C;
+  --red-tint: #F6D3D8;
+  --red-tint2: #EFBEC5;
+  --yellow: #FFD100;
+  --yellow-dim: #D1A800;
+  --blue: #1B4F9C;
+  --blue-dim: #123A73;
+  --blue-tint: #DAE4F3;
+  --blue-tint2: #C0D1EA;
+  --ochre: #C97A25;
+  --ochre-dim: #9C5E17;
+  --ochre-tint: #F1DDBF;
+  --fg: var(--red);
+  --fg-dim: var(--red-dim);
+  --text-dark: #1A1A1A;
+  --border: #1A1A1A;
+  --seg-off: #E3DACB;
+}
+
+* {
+  margin:0; padding:0; box-sizing:border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Inputs still need normal text selection so typing,
+   tapping to place a cursor, and editing values works as expected. */
+input, textarea {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-dark);
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.2rem 1.2rem 5rem;
+}
+
+/* Bauhaus geometric accent shapes, fixed backdrop */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    radial-gradient(circle at 88% 6%, var(--yellow) 0 58px, transparent 59px),
+    radial-gradient(circle at 4% 94%, var(--blue) 0 42px, transparent 43px);
+  background-repeat:no-repeat;
+  opacity:0.14;
+  pointer-events:none; z-index:0;
+}
+
+.hidden { display: none !important; }
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  margin-bottom: 1.6rem;
+  z-index: 1;
+}
+.label-top {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  font-size: 1.5rem;
+  color: var(--ink);
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.label-sub {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: rgba(26,26,26,0.4);
+  text-transform: uppercase;
+}
+.header::after {
+  content: '';
+  display: block;
+  width: 84px;
+  height: 6px;
+  margin: 0.6rem auto 0;
+  background: linear-gradient(to right,
+    var(--red) 0 33.33%,
+    var(--yellow) 33.33% 66.66%,
+    var(--blue) 66.66% 100%);
+}
+
+/* ── TABS ── */
+.tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 1.1rem;
+  z-index: 1;
+}
+.tab-btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.6rem 0.15rem;
+  cursor: pointer;
+  border-radius: 0;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: rgba(26,26,26,0.45);
+  transition: all 0.18s;
+  text-align: center;
+  white-space: nowrap;
+}
+.tab-btn.selected {
+  border-color: var(--ink);
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+#tab-now.selected      { background: var(--red);   border-color: var(--red);   color: #fff; }
+#tab-dose.selected     { background: var(--yellow);border-color: var(--yellow);color: var(--ink); }
+#tab-history.selected  { background: var(--blue);  border-color: var(--blue);  color: #fff; }
+#tab-settings.selected { background: var(--ink);   border-color: var(--ink);   color: #fff; }
+
+/* ── PANELS ── */
+.panel {
+  z-index: 1;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.1rem;
+}
+
+/* ── CARD ── */
+.card {
+  width: 100%;
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  padding: 1.1rem 1.2rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* ── TIME INPUTS ── */
+.time-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 1;
+  min-width: 0;
+}
+.time-field-label {
+  font-size: 0.48rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(26,26,26,0.5);
+  white-space: nowrap;
+}
+.time-field input {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 6.5vw, 1.75rem);
+  width: 100%;
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-dark);
+  border-bottom: 2px solid var(--border);
+  border-radius: 0;
+  padding: 0.1rem 0;
+  transition: border-color 0.2s;
+  -moz-appearance: textfield;
+}
+.time-field input::-webkit-outer-spin-button,
+.time-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.time-field input:focus { border-color: var(--red); }
+.time-field input.input-default-value { color: #B9AF98; }
+.time-sep {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: rgba(26,26,26,0.35);
+  padding-top: 1.1rem;
+  flex-shrink: 0;
+  user-select: none;
+}
+.time-input-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0 0.2rem;
+}
+
+/* ── TEXT INPUTS ── */
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+.text-field:last-child { margin-bottom: 0; }
+.text-field input {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  border-bottom: 2px solid var(--border);
+  border-radius: 0;
+  padding: 0.15rem 0;
+  color: var(--text-dark);
+  transition: border-color 0.2s;
+}
+.text-field input.small { font-size: 0.85rem; }
+.text-field input:focus { border-color: var(--red); }
+.text-field input::placeholder { color: #B9AF98; font-weight: 600; }
+
+/* ── SECTION TITLE ── */
+.alarm-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+}
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+.title-row .alarm-title { margin-bottom: 0; }
+.title-aside {
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(26,26,26,0.4);
+}
+.alarm-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.alarm-btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.6rem 0.4rem;
+  cursor: pointer;
+  border-radius: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: rgba(26,26,26,0.5);
+  transition: all 0.18s;
+  text-align: center;
+}
+.alarm-btn.selected {
+  border-color: var(--red);
+  color: #fff;
+  background: var(--red);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ── BUTTONS ── */
+.btn-row {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+}
+.btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  border-radius: 0;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: var(--text-dark);
+  transition: all 0.18s;
+  flex: 1;
+  text-align: center;
+}
+.btn:active { background: var(--bg3); }
+.btn.btn-sm { font-size: 0.62rem; padding: 0.5rem 0; }
+.btn.btn-primary {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.btn-primary:active { background: var(--red-dim); box-shadow: 1px 1px 0 var(--ink); }
+.btn.btn-danger {
+  border-color: var(--red);
+  color: var(--red);
+  background: transparent;
+}
+.btn.btn-danger:active { background: var(--red-tint); }
+.btn.btn-danger-light {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--red-tint);
+}
+.btn.btn-danger-light:active { background: var(--red-tint2); }
+.btn.btn-info {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: transparent;
+}
+.btn.btn-info:active { background: var(--blue-tint); }
+.btn.btn-blue {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.btn-blue:active { background: var(--blue-dim); }
+.btn.btn-orange-outline {
+  border-color: var(--ochre);
+  color: var(--ochre);
+  background: transparent;
+}
+.btn.btn-orange-outline:active { background: var(--ochre-tint); }
+.btn.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--yellow);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.btn-yellow:active { background: var(--yellow-dim); }
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ── STYLE SWITCHER (clock style / time format) ── */
+.clock-style-row {
+  display: flex;
+  gap: 0.4rem;
+  width: 100%;
+}
+.style-btn {
+  flex: 1;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.2rem;
+  cursor: pointer;
+  border-radius: 0;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: rgba(26,26,26,0.5);
+  transition: all 0.18s;
+  text-align: center;
+}
+.style-btn.selected {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.style-btn.blue.selected { background: var(--blue); border-color: var(--blue); }
+
+/* ── 7-SEGMENT ── */
+.seg-display-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.6rem 1rem;
+}
+.digital-display-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 2rem 1rem;
+}
+.digital-time {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.1rem, 11vw, 3.3rem);
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  line-height: 1;
+}
+.analog-display-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.4rem 1rem;
+}
+.analog-clock-svg { width: 210px; height: 210px; max-width: 100%; }
+.analog-face { fill: var(--bg2); stroke: var(--border); stroke-width: 3; }
+.analog-tick { stroke: rgba(26,26,26,0.3); stroke-width: 1.5; }
+.analog-tick-major { stroke: var(--ink); stroke-width: 2.5; }
+.analog-num {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.analog-hand { stroke-linecap: round; }
+.analog-hand-h { stroke: var(--ink); stroke-width: 5; }
+.analog-hand-m { stroke: var(--blue); stroke-width: 3.5; }
+.analog-hand-s { stroke: var(--red); stroke-width: 2; }
+.analog-center { fill: var(--ink); }
+
+.seg-scale-wrap {
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  transform-origin: center top;
+}
+/* Standard time has one more digit than decimal (HH:MM:SS vs H:MM:SS),
+   so its row is scaled down a touch to fit the same card. */
+.seg-scale-wrap.std { height: 67px; }
+.seg-row.std { transform: scale(0.86); }
+@media (max-width: 359px) {
+  .seg-row { transform: scale(0.78); }
+  .seg-scale-wrap { height: 61px; }
+  .seg-row.std { transform: scale(0.68); }
+  .seg-scale-wrap.std { height: 53px; }
+}
+.seg-digit {
+  width: 44px; height: 78px;
+  position: relative;
+  flex-shrink: 0;
+}
+.seg {
+  position: absolute;
+  background: var(--seg-off);
+  border-radius: 0;
+  transition: background 0.05s;
+}
+.seg.on { background: var(--fg); }
+.seg-a { top:2px;   left:6px;  width:32px; height:5px; }
+.seg-g { top:36px;  left:6px;  width:32px; height:5px; }
+.seg-d { top:70px;  left:6px;  width:32px; height:5px; }
+.seg-f { top:6px;   left:2px;  width:5px;  height:28px; }
+.seg-b { top:6px;   right:2px; width:5px;  height:28px; }
+.seg-e { top:42px;  left:2px;  width:5px;  height:28px; }
+.seg-c { top:42px;  right:2px; width:5px;  height:28px; }
+.seg-colon {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: center;
+  margin: 0 2px 4px;
+  flex-shrink: 0;
+}
+.seg-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.seg-label {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: rgba(26,26,26,0.35);
+  text-transform: uppercase;
+}
+.info-line {
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  color: rgba(26,26,26,0.35);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* ── SWITCH ── */
+.convert-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  padding: 0.55rem 0.75rem;
+}
+.convert-toggle-row + .convert-toggle-row { margin-top: 0.5rem; }
+.convert-seg-text {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.toggle-sub {
+  display: block;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(26,26,26,0.45);
+  text-transform: uppercase;
+  margin-top: 0.1rem;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--bg3);
+  border: 2px solid var(--blue);
+  transition: 0.2s;
+  border-radius: 0;
+}
+.switch .slider::before {
+  position: absolute;
+  content: '';
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: var(--blue);
+  transition: 0.2s;
+  border-radius: 50%;
+}
+.switch input:checked + .slider {
+  background-color: var(--blue);
+  border-color: var(--blue);
+}
+.switch input:checked + .slider::before {
+  background-color: #fff;
+  transform: translateX(20px);
+}
+.switch.red .slider { border-color: var(--red); }
+.switch.red .slider::before { background-color: var(--red); }
+.switch.red input:checked + .slider { background-color: var(--red); border-color: var(--red); }
+.switch.red input:checked + .slider::before { background-color: #fff; }
+
+/* ── ACTIVE DOSE CARDS (Now tab) ── */
+.section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: rgba(26,26,26,0.5);
+  text-align: center;
+  margin: 0.2rem 0 -0.4rem;
+}
+.dose-card { display: flex; flex-direction: column; gap: 0.75rem; }
+.dose-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.dose-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  word-break: break-word;
+}
+.dose-meta {
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.45);
+  margin-top: 0.15rem;
+}
+.save-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.5);
+  cursor: pointer;
+}
+.phase-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.phase-chip {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.55rem;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+}
+.phase-chip.up   { background: var(--yellow); color: var(--ink); }
+.phase-chip.peak { background: var(--red); color: #fff; }
+.phase-chip.down { background: var(--blue); color: #fff; }
+.phase-chip.done { background: var(--bg3); color: var(--ink); }
+.phase-left { text-align: right; line-height: 1.1; }
+.phase-left-time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  color: var(--fg);
+}
+.phase-left-cap {
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.45);
+}
+.graph-wrap {
+  border: 2px solid var(--border);
+  background: var(--bg);
+}
+.graph-wrap svg { display: block; width: 100%; height: auto; }
+.graph-legend {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.55);
+}
+.legend-swatch { width: 10px; height: 10px; border: 1.5px solid var(--ink); }
+.empty-card { text-align: center; display: flex; flex-direction: column; gap: 0.9rem; align-items: center; }
+.empty-title { font-weight: 800; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* ── DOSE FORM ── */
+.dur-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-bottom: 2px solid var(--border);
+}
+.dur-row:last-of-type { border-bottom: none; padding-bottom: 0.2rem; }
+.dur-label {
+  flex: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.dur-swatch { width: 12px; height: 12px; flex-shrink: 0; border: 1.5px solid var(--ink); }
+.dur-fields { flex: 1; display: flex; align-items: center; gap: 0.25rem; }
+.dur-fields .time-field input { font-size: 1.25rem; }
+.dur-fields .time-sep { font-size: 1.05rem; padding-top: 0.9rem; }
+.preview-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 0.7rem;
+}
+.ampm-row { display: flex; gap: 0.4rem; margin-top: 0.7rem; }
+.form-msg {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+  text-align: center;
+  min-height: 0;
+}
+.form-msg:empty { display: none; }
+.form-msg.ok { color: var(--blue); }
+
+/* ── SAVED MEDICATIONS ── */
+.saved-list { display: flex; flex-direction: column; gap: 0.45rem; }
+.saved-row {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  transition: all 0.18s;
+}
+.saved-row.selected { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+.saved-pick {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem 0.65rem;
+  font-family: 'Poppins', sans-serif;
+  color: var(--ink);
+}
+.saved-name { font-weight: 700; font-size: 0.8rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-sum {
+  display: block;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.5);
+  margin-top: 0.1rem;
+}
+.icon-x {
+  width: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-left: 2px solid var(--border);
+  background: transparent;
+  color: var(--red);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.icon-x:active { background: var(--red-tint); }
+
+/* ── HISTORY ── */
+.day-card { display: flex; flex-direction: column; gap: 0.7rem; }
+.hist-list { display: flex; flex-direction: column; }
+.hist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.1rem;
+  border-bottom: 2px solid var(--border);
+}
+.hist-row:last-child { border-bottom: none; padding-bottom: 0; }
+.hist-swatch { width: 12px; height: 12px; flex-shrink: 0; border: 1.5px solid var(--ink); }
+.hist-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4rem;
+}
+.hist-main { flex: 1; min-width: 0; }
+.hist-name { font-size: 0.78rem; font-weight: 700; display: block; word-break: break-word; line-height: 1.3; }
+.hist-name small { font-weight: 600; color: rgba(26,26,26,0.5); font-size: 0.65rem; }
+.hist-sub {
+  display: block;
+  font-size: 0.48rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(26,26,26,0.45);
+  margin-top: 0.1rem;
+}
+.hist-note { display: block; font-size: 0.62rem; color: rgba(26,26,26,0.6); margin-top: 0.15rem; word-break: break-word; }
+.hist-btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.45rem;
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.hist-btn:active { background: var(--blue-tint); }
+.hist-btn.del { border-color: var(--red); color: var(--red); }
+.hist-btn.del:active { background: var(--red-tint); }
+.banner {
+  border-color: var(--blue);
+  box-shadow: 3px 3px 0 var(--blue);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.banner-text { font-size: 0.68rem; font-weight: 500; line-height: 1.5; }
+
+/* ── GITHUB ── */
+.gh-repo {
+  font-weight: 800;
+  font-size: 0.95rem;
+  word-break: break-all;
+  margin-bottom: 0.2rem;
+}
+.gh-help { margin-top: 0.9rem; font-size: 0.66rem; line-height: 1.55; }
+.gh-help summary {
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.56rem;
+  color: var(--blue);
+}
+.gh-help ol { padding-left: 1.1rem; margin: 0.5rem 0; }
+.gh-help li { margin-bottom: 0.3rem; }
+.gh-help code { font-size: 0.62rem; background: var(--bg3); padding: 0 0.25rem; }
+.gh-help p { color: rgba(26,26,26,0.6); }
+
+/* ── STATUS BAR ── */
+.status-line {
+  z-index: 1;
+  margin-top: 1.4rem;
+  max-width: 360px;
+  width: 100%;
+  cursor: default;
+}
+.status-line.error { color: var(--red); }
+.status-line.dirty { color: var(--ochre); }
+
+/* ── ALERT OVERLAY ── */
+.alarm-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(244,239,227,0.97);
+  z-index: 100;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+.alarm-overlay.active { display: flex; }
+.alarm-msg {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: 0.2em;
+  color: var(--red);
+  text-align: center;
+  text-transform: uppercase;
+  animation: alarm-pulse 0.8s ease-in-out infinite;
+}
+.alarm-msg.down { color: var(--blue); }
+.alarm-msg.done { color: var(--ink); }
+@keyframes alarm-pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.alarm-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: rgba(26,26,26,0.45);
+  text-transform: uppercase;
+  text-align: center;
+}
+.alarm-dismiss {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.8rem 3rem;
+  cursor: pointer;
+  border-radius: 0;
+  background: var(--red);
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label-top">Med Tracker</div>
+  <div class="label-sub">dose timing in decimal time</div>
+</div>
+
+<div class="tab-row">
+  <button class="tab-btn selected" id="tab-now" onclick="switchTab('now')">Now</button>
+  <button class="tab-btn" id="tab-dose" onclick="switchTab('dose')">Dose</button>
+  <button class="tab-btn" id="tab-history" onclick="switchTab('history')">History</button>
+  <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">Settings</button>
+</div>
+
+<!-- ══ NOW PANEL ══ -->
+<div class="panel" id="now-panel">
+
+  <div class="clock-style-row">
+    <button class="style-btn" id="style-seg" onclick="setClockStyle('seg')">Segment</button>
+    <button class="style-btn" id="style-digital" onclick="setClockStyle('digital')">Digital</button>
+    <button class="style-btn" id="style-analog" onclick="setClockStyle('analog')">Analog</button>
+  </div>
+
+  <div class="card seg-display-card clock-display-card" id="clock-seg-card">
+    <div class="seg-scale-wrap" id="clock-seg-wrap">
+      <div class="seg-row" id="clock-seg-row"></div>
+    </div>
+    <div class="seg-label" id="clock-seg-label">hours &nbsp;·&nbsp; min &nbsp;·&nbsp; sec</div>
+  </div>
+
+  <div class="card digital-display-card clock-display-card hidden" id="clock-digital-card">
+    <div class="digital-time" id="clock-digital-time">0:00:00</div>
+    <div class="seg-label" id="clock-digital-label">hours &nbsp;·&nbsp; min &nbsp;·&nbsp; sec</div>
+  </div>
+
+  <div class="card analog-display-card clock-display-card hidden" id="clock-analog-card">
+    <svg class="analog-clock-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle class="analog-face" cx="100" cy="100" r="92"></circle>
+      <g id="analog-ticks"></g>
+      <line id="analog-hand-h" class="analog-hand analog-hand-h" x1="100" y1="100" x2="100" y2="58"></line>
+      <line id="analog-hand-m" class="analog-hand analog-hand-m" x1="100" y1="100" x2="100" y2="38"></line>
+      <line id="analog-hand-s" class="analog-hand analog-hand-s" x1="100" y1="100" x2="100" y2="28"></line>
+      <circle class="analog-center" cx="100" cy="100" r="4"></circle>
+    </svg>
+    <div class="seg-label" id="clock-analog-label">decimal analog</div>
+  </div>
+
+  <div class="info-line" id="clock-info">0:00:00 decimal</div>
+
+  <div class="section-title" id="active-title">Active</div>
+  <div id="active-list" style="display:flex;flex-direction:column;gap:1.1rem"></div>
+
+  <div class="card empty-card hidden" id="active-empty">
+    <div class="empty-title">Nothing active</div>
+    <div class="info-line">log a dose to start tracking its come-up, peak and come-down</div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="switchTab('dose')">Log a Dose</button></div>
+  </div>
+</div>
+
+<!-- ══ DOSE PANEL ══ -->
+<div class="panel hidden" id="dose-panel">
+
+  <div class="card hidden" id="saved-card">
+    <div class="title-row">
+      <div class="alarm-title">Saved Medications</div>
+      <div class="title-aside">tap to fill</div>
+    </div>
+    <div class="saved-list" id="saved-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="alarm-title">Medication</div>
+    <label class="text-field">
+      <span class="time-field-label">Name</span>
+      <input type="text" id="med-name" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. Dextroamphetamine">
+    </label>
+    <label class="text-field">
+      <span class="time-field-label">Dose</span>
+      <input type="text" id="med-dose" class="small" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 10 mg">
+    </label>
+    <label class="text-field">
+      <span class="time-field-label">Note (optional)</span>
+      <input type="text" id="med-note" class="small" maxlength="200" autocomplete="off" placeholder="anything worth remembering">
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="title-row">
+      <div class="alarm-title">Timing</div>
+      <div class="title-aside" id="timing-format">decimal h : m</div>
+    </div>
+    <div class="dur-row">
+      <div class="dur-label"><span class="dur-swatch" style="background:var(--yellow)"></span>Time till peak</div>
+      <div class="dur-fields">
+        <div class="time-field"><div class="time-field-label">Hours</div><input type="number" id="up-h" min="0" max="99" value="0" inputmode="numeric"></div>
+        <div class="time-sep">:</div>
+        <div class="time-field"><div class="time-field-label dur-m-label">Min</div><input type="number" id="up-m" min="0" max="99" value="00" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="dur-row">
+      <div class="dur-label"><span class="dur-swatch" style="background:var(--red)"></span>Peak lasts</div>
+      <div class="dur-fields">
+        <div class="time-field"><div class="time-field-label">Hours</div><input type="number" id="peak-h" min="0" max="99" value="0" inputmode="numeric"></div>
+        <div class="time-sep">:</div>
+        <div class="time-field"><div class="time-field-label dur-m-label">Min</div><input type="number" id="peak-m" min="0" max="99" value="00" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="dur-row">
+      <div class="dur-label"><span class="dur-swatch" style="background:var(--blue)"></span>Fade after peak</div>
+      <div class="dur-fields">
+        <div class="time-field"><div class="time-field-label">Hours</div><input type="number" id="fade-h" min="0" max="99" value="0" inputmode="numeric"></div>
+        <div class="time-sep">:</div>
+        <div class="time-field"><div class="time-field-label dur-m-label">Min</div><input type="number" id="fade-m" min="0" max="99" value="00" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="graph-wrap" style="margin-top:0.8rem" id="preview-graph"></div>
+    <div class="preview-total">
+      <span class="time-field-label">Total duration</span>
+      <span class="hist-time" id="preview-total">0:00</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="alarm-title">Taken</div>
+    <div class="convert-toggle-row">
+      <span class="convert-seg-text">Taken just now</span>
+      <label class="switch"><input type="checkbox" id="taken-now" checked><span class="slider"></span></label>
+    </div>
+    <div id="taken-fields" class="hidden">
+      <div class="time-input-card" style="margin-top:0.6rem">
+        <div class="time-field">
+          <div class="time-field-label" id="tk-h-label">Hour (0–9)</div>
+          <input type="number" id="tk-h" min="0" max="9" value="0" inputmode="numeric">
+        </div>
+        <div class="time-sep">:</div>
+        <div class="time-field">
+          <div class="time-field-label" id="tk-m-label">Min (00–99)</div>
+          <input type="number" id="tk-m" min="0" max="99" value="00" inputmode="numeric">
+        </div>
+      </div>
+      <div class="ampm-row hidden" id="ampm-row">
+        <button class="style-btn blue" id="tk-am" type="button" onclick="setTakenPM(false)">AM</button>
+        <button class="style-btn blue" id="tk-pm" type="button" onclick="setTakenPM(true)">PM</button>
+      </div>
+      <div class="info-line" id="taken-hint" style="margin-top:0.7rem"></div>
+    </div>
+    <div class="convert-toggle-row" style="margin-top:0.5rem">
+      <span class="convert-seg-text">Save this medication<span class="toggle-sub">keep its name &amp; timing for next time</span></span>
+      <label class="switch red"><input type="checkbox" id="save-med"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="form-msg" id="form-msg"></div>
+
+  <div class="btn-row">
+    <button class="btn" type="button" onclick="clearForm(true)">Clear</button>
+    <button class="btn btn-primary no-click" type="button" onclick="startTracking()">Start Tracking</button>
+  </div>
+</div>
+
+<!-- ══ HISTORY PANEL ══ -->
+<div class="panel hidden" id="history-panel">
+  <div class="card banner hidden" id="history-banner">
+    <div class="alarm-title" style="margin:0;color:var(--blue)">Saved on this device only</div>
+    <div class="banner-text">Link a GitHub repository to keep your medication history safe, and to see it on every device you use.</div>
+    <div class="btn-row"><button class="btn btn-info btn-sm" onclick="switchTab('settings');setTimeout(()=>document.getElementById('gh-card').scrollIntoView({behavior:'smooth'}),60)">Link GitHub</button></div>
+  </div>
+  <div id="history-list" style="display:flex;flex-direction:column;gap:1.1rem"></div>
+  <div class="card empty-card hidden" id="history-empty">
+    <div class="empty-title">No history yet</div>
+    <div class="info-line">doses you log appear here, grouped by day</div>
+  </div>
+  <div class="btn-row hidden" id="history-more-row"><button class="btn" onclick="showMoreHistory()">Show Earlier Days</button></div>
+</div>
+
+<!-- ══ SETTINGS PANEL ══ -->
+<div class="panel hidden" id="settings-panel">
+
+  <div class="card">
+    <div class="alarm-title">Time Format</div>
+    <div class="clock-style-row">
+      <button class="style-btn" id="fmt-decimal" onclick="setTimeFormat('decimal')">Decimal</button>
+      <button class="style-btn" id="fmt-12" onclick="setTimeFormat('12')">12 Hour</button>
+      <button class="style-btn" id="fmt-24" onclick="setTimeFormat('24')">24 Hour</button>
+    </div>
+    <div class="info-line" id="fmt-hint" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="card">
+    <div class="alarm-title">Phase Alerts</div>
+    <div class="convert-toggle-row" style="margin-bottom:0.8rem">
+      <span class="convert-seg-text">Alert me<span class="toggle-sub">at peak, come-down &amp; worn off</span></span>
+      <label class="switch"><input type="checkbox" id="set-alerts"><span class="slider"></span></label>
+    </div>
+    <div class="alarm-options" id="alert-sounds">
+      <button class="alarm-btn" onclick="selectAlertSound(0)">Chime</button>
+      <button class="alarm-btn" onclick="selectAlertSound(1)">Bell</button>
+      <button class="alarm-btn" onclick="selectAlertSound(2)">Pulse</button>
+      <button class="alarm-btn" onclick="selectAlertSound(3)">Digital</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="alarm-title">Sounds</div>
+    <div class="convert-toggle-row">
+      <span class="convert-seg-text">Button sounds</span>
+      <label class="switch"><input type="checkbox" id="set-clicks"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="card" id="gh-card">
+    <div class="alarm-title">GitHub Repository</div>
+    <div id="gh-linked" class="hidden">
+      <div class="gh-repo" id="gh-repo-name"></div>
+      <div class="info-line" id="gh-repo-info" style="text-align:left;margin-bottom:0.9rem"></div>
+      <div class="btn-row">
+        <button class="btn btn-blue btn-sm" id="gh-sync-btn" type="button">Sync Now</button>
+        <button class="btn btn-danger btn-sm" id="gh-unlink-btn" type="button">Unlink</button>
+      </div>
+    </div>
+    <div id="gh-form">
+      <label class="text-field">
+        <span class="time-field-label">Access key</span>
+        <input id="gh-token" class="small" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <label class="text-field">
+        <span class="time-field-label">Repository</span>
+        <input id="gh-repo" class="small" list="gh-repo-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="owner/repository">
+      </label>
+      <datalist id="gh-repo-list"></datalist>
+      <label class="text-field">
+        <span class="time-field-label">Branch</span>
+        <input id="gh-branch" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="default branch">
+      </label>
+      <label class="text-field">
+        <span class="time-field-label">Folder in repository</span>
+        <input id="gh-root" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="whole repository">
+      </label>
+      <div class="btn-row" style="margin-top:0.3rem"><button class="btn btn-primary btn-sm" id="gh-link-btn" type="button">Link Repository</button></div>
+    </div>
+    <div class="form-msg" id="gh-msg" style="margin-top:0.7rem"></div>
+    <details class="gh-help">
+      <summary>How to create an access key</summary>
+      <ol>
+        <li>On github.com, create a <b>private</b> repository for your log (e.g. <code>my-meds</code>).</li>
+        <li>Open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and tap <b>Generate new token</b>.</li>
+        <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick your log repository.</li>
+        <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>.</li>
+        <li>Generate it, copy the key (it starts with <code>github_pat_</code>) and paste it above.</li>
+      </ol>
+      <p>The key is stored only on this device and can only reach the repository you chose. Revoke it on GitHub at any time. Your log is kept as <code>medications.json</code> and one <code>doses/YYYY-MM.json</code> file per month.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="alarm-title">Data</div>
+    <div class="btn-row"><button class="btn btn-orange-outline btn-sm" type="button" onclick="exportData()">Export Backup (.json)</button></div>
+    <div class="info-line" id="data-stats" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="info-line">med tracker v1.0 · not medical advice</div>
+</div>
+
+<div class="info-line status-line" id="sync-status"></div>
+
+<!-- ══ ALERT OVERLAY ══ -->
+<div class="alarm-overlay" id="alarm-overlay">
+  <div class="alarm-msg" id="alarm-msg">▲ Peak Reached ▲</div>
+  <div class="alarm-sub" id="alarm-sub"></div>
+  <button class="alarm-dismiss" onclick="dismissAlert()">Dismiss</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const intVal = id => { const v = parseInt($(id).value, 10); return isNaN(v) ? 0 : v; };
+function load(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+}
+function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+const COLORS = { red:'#D7263D', yellow:'#FFD100', blue:'#1B4F9C', ochre:'#C97A25', ink:'#1A1A1A', bg:'#F4EFE3', bg2:'#FFFFFF', bg3:'#E9E1CC' };
+const DOSE_COLORS = [COLORS.red, COLORS.blue, COLORS.yellow, COLORS.ochre, COLORS.ink];
+
+// No text selection outside inputs (SVG text etc.)
+document.addEventListener('selectstart', function (e) {
+  const tag = e.target.tagName;
+  if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+});
+
+// ══════════════════════════════════════════════════════
+//  STATE (device-local storage)
+//  Doses and saved medications are kept on the device and,
+//  when a repository is linked, mirrored to GitHub.
+//  Deleted records stay as small "tombstones" so a deletion
+//  on one device reaches every other device.
+// ══════════════════════════════════════════════════════
+const K = {
+  settings: 'medtracker.settings',
+  doses: 'medtracker.doses',
+  meds: 'medtracker.meds',
+  alerted: 'medtracker.alerted',
+  gh: 'medtracker.github',
+  sync: 'medtracker.sync'
+};
+let S = Object.assign({ timeFormat: 'decimal', clockStyle: 'seg', alerts: true, alertSound: 0, clicks: true }, load(K.settings, {}));
+let doses = load(K.doses, []);
+let meds = load(K.meds, []);
+let alerted = load(K.alerted, {});
+const saveSettings = () => store(K.settings, S);
+const saveDoses = () => store(K.doses, doses);
+const saveMeds = () => store(K.meds, meds);
+const saveAlerted = () => store(K.alerted, alerted);
+const liveDoses = () => doses.filter(d => !d.deleted);
+const liveMeds = () => meds.filter(m => !m.deleted);
+
+// ══════════════════════════════════════════════════════
+//  TIME — decimal (10 h · 100 min · 100 s per day) or
+//  standard 12 / 24 hour, all from the device's local time.
+// ══════════════════════════════════════════════════════
+const DEC_H = 8640000, DEC_M = 86400, DEC_S = 864;
+
+function dayBounds(ms) {
+  const a = new Date(ms); a.setHours(0, 0, 0, 0);
+  const b = new Date(a); b.setDate(b.getDate() + 1);
+  return [a.getTime(), b.getTime()];
+}
+function dayFrac(ms) { const [a, b] = dayBounds(ms); return (ms - a) / (b - a); }
+function decParts(ms) {
+  const t = Math.floor(dayFrac(ms) * 100000);
+  return { h: Math.floor(t / 10000), m: Math.floor(t / 100) % 100, s: t % 100 };
+}
+function fmtTime(ms, sec) {
+  if (S.timeFormat === 'decimal') {
+    const p = decParts(ms);
+    return `${p.h}:${pad(p.m)}` + (sec ? `:${pad(p.s)}` : '');
+  }
+  const d = new Date(ms);
+  let h = d.getHours();
+  const tail = `:${pad(d.getMinutes())}` + (sec ? `:${pad(d.getSeconds())}` : '');
+  if (S.timeFormat === '24') return pad(h) + tail;
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}${tail} ${ap}`;
+}
+// compact form for graph axes: "11:45p" in 12-hour time
+function fmtTimeShort(ms) {
+  if (S.timeFormat !== '12') return fmtTime(ms);
+  const d = new Date(ms), h = d.getHours();
+  return `${h % 12 || 12}:${pad(d.getMinutes())}${h >= 12 ? 'p' : 'a'}`;
+}
+function fmtDur(ms, sec) {
+  ms = Math.max(0, ms);
+  if (S.timeFormat === 'decimal') {
+    if (sec) { const t = Math.floor(ms / DEC_S); return `${Math.floor(t / 10000)}:${pad(Math.floor(t / 100) % 100)}:${pad(t % 100)}`; }
+    const t = Math.round(ms / DEC_M); return `${Math.floor(t / 100)}:${pad(t % 100)}`;
+  }
+  if (sec) { const t = Math.floor(ms / 1000); return `${Math.floor(t / 3600)}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`; }
+  const t = Math.round(ms / 60000); return `${Math.floor(t / 60)}:${pad(t % 60)}`;
+}
+function fmtDate(ms, withYear) {
+  const o = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (withYear) o.year = 'numeric';
+  return new Date(ms).toLocaleDateString(undefined, o);
+}
+const formatName = () => S.timeFormat === 'decimal' ? 'decimal' : S.timeFormat === '12' ? '12 hour' : '24 hour';
+
+// ══════════════════════════════════════════════════════
+//  EFFECT CURVE
+//  Smooth rise to peak (come-up), flat plateau (peak),
+//  smooth fall to zero (come-down / fade).
+// ══════════════════════════════════════════════════════
+const total = d => (d.up || 0) + (d.peak || 0) + (d.fade || 0);
+function level(d, t) {
+  if (t <= 0) return 0;
+  if (t < d.up) return 0.5 - 0.5 * Math.cos(Math.PI * t / d.up);
+  t -= d.up;
+  if (t <= d.peak) return 1;
+  t -= d.peak;
+  if (t < d.fade) return 0.5 + 0.5 * Math.cos(Math.PI * t / d.fade);
+  return 0;
+}
+function phaseOf(d, now) {
+  const t = now - d.takenAt;
+  if (t < d.up) return { key: 'up', label: 'Coming up', left: d.up - t, cap: 'to peak' };
+  if (t < d.up + d.peak) return { key: 'peak', label: 'Peak', left: d.up + d.peak - t, cap: 'peak left' };
+  if (t < total(d)) return { key: 'down', label: 'Coming down', left: total(d) - t, cap: 'until worn off' };
+  return { key: 'done', label: 'Worn off', left: 0, cap: 'ended ' + fmtTime(d.takenAt + total(d)) };
+}
+
+// ══════════════════════════════════════════════════════
+//  7-SEGMENT ENGINE (same as the decimal clock)
+// ══════════════════════════════════════════════════════
+const SEG_MAP = {
+  '0':[1,1,1,1,1,1,0],'1':[0,1,1,0,0,0,0],'2':[1,1,0,1,1,0,1],
+  '3':[1,1,1,1,0,0,1],'4':[0,1,1,0,0,1,1],'5':[1,0,1,1,0,1,1],
+  '6':[1,0,1,1,1,1,1],'7':[1,1,1,0,0,0,0],'8':[1,1,1,1,1,1,1],
+  '9':[1,1,1,1,0,1,1],
+};
+function makeDigit() {
+  const d = document.createElement('div');
+  d.className = 'seg-digit';
+  ['a','b','c','d','e','f','g'].forEach(s => {
+    const el = document.createElement('div');
+    el.className = `seg seg-${s}`;
+    d.appendChild(el);
+  });
+  return d;
+}
+function makeColon() {
+  const c = document.createElement('div');
+  c.className = 'seg-colon';
+  c.innerHTML = '<div class="seg-dot"></div><div class="seg-dot"></div>';
+  return c;
+}
+function setDigit(el, ch) {
+  const p = SEG_MAP[ch] || [0,0,0,0,0,0,0];
+  ['a','b','c','d','e','f','g'].forEach((n, i) => {
+    el.querySelector(`.seg-${n}`).classList.toggle('on', !!p[i]);
+  });
+}
+function buildRow(container, pattern) {
+  container.innerHTML = '';
+  const els = [];
+  pattern.forEach(p => {
+    if (p === 'c') { container.appendChild(makeColon()); els.push(null); }
+    else { const d = makeDigit(); container.appendChild(d); els.push(d); }
+  });
+  return els.filter(Boolean);
+}
+function writeToRow(digits, str) {
+  const chars = str.replace(/[^0-9]/g, '').split('');
+  digits.forEach((d, i) => setDigit(d, chars[i] || '0'));
+}
+const DEC_PATTERN = ['d','c','d','d','c','d','d'];
+const STD_PATTERN = ['d','d','c','d','d','c','d','d'];
+let clockDigits = [];
+
+// ══════════════════════════════════════════════════════
+//  AUDIO ENGINE (same engine and sounds as the decimal clock)
+// ══════════════════════════════════════════════════════
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx || audioCtx.state === 'closed') {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function resumeAudioOnForeground() {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'closed') audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  else if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resumeAudioOnForeground(); });
+window.addEventListener('pageshow', resumeAudioOnForeground);
+window.addEventListener('focus', resumeAudioOnForeground);
+
+// Button click: a tiny filtered burst of noise plus a low "thock".
+let clickNoiseBuffer = null;
+function getClickNoiseBuffer(ctx) {
+  if (!clickNoiseBuffer) {
+    const len = Math.floor(ctx.sampleRate * 0.03);
+    clickNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = clickNoiseBuffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  }
+  return clickNoiseBuffer;
+}
+function playButtonClickSound() {
+  if (!S.clicks) return;
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const noise = ctx.createBufferSource();
+    noise.buffer = getClickNoiseBuffer(ctx);
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(2600, now);
+    bandpass.Q.value = 0.9;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.5, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+    noise.connect(bandpass).connect(noiseGain).connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.03);
+
+    const thock = ctx.createOscillator();
+    const thockGain = ctx.createGain();
+    thock.type = 'sine';
+    thock.frequency.setValueAtTime(180, now);
+    thock.frequency.exponentialRampToValueAtTime(90, now + 0.02);
+    thockGain.gain.setValueAtTime(0.18, now);
+    thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    thock.connect(thockGain).connect(ctx.destination);
+    thock.start(now);
+    thock.stop(now + 0.03);
+  } catch (e) {}
+}
+document.addEventListener('click', function (e) {
+  const b = e.target.closest('button');
+  if (b && !b.closest('.alarm-btn') && !b.classList.contains('no-click')) playButtonClickSound();
+}, true);
+
+// The four alarm sounds, used for phase alerts.
+function playChime(ctx) {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    setTimeout(() => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(f, ctx.currentTime);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.4);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 1.5);
+    }, i * 120);
+  });
+}
+function playBell(ctx) {
+  [880, 1320, 2200].forEach((f, i) => {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine'; osc.frequency.setValueAtTime(f, ctx.currentTime);
+    gain.gain.setValueAtTime(i === 0 ? 0.3 : 0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (i === 0 ? 2.2 : 1.2));
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 2.5);
+  });
+}
+function playPulse(ctx) {
+  for (let i = 0; i < 4; i++) {
+    const t = ctx.currentTime + i * 0.28;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'square'; osc.frequency.setValueAtTime(880, t);
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.setValueAtTime(0.15, t + 0.14);
+    gain.gain.linearRampToValueAtTime(0, t + 0.18);
+    osc.start(t); osc.stop(t + 0.2);
+  }
+}
+function playDigital(ctx) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+  osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  osc.type = 'sawtooth'; filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(1200, ctx.currentTime);
+  osc.frequency.setValueAtTime(440, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.6);
+  gain.gain.setValueAtTime(0.2, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+  osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.7);
+  setTimeout(() => {
+    const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.connect(g2); g2.connect(ctx.destination);
+    o2.type = 'sawtooth'; o2.frequency.setValueAtTime(330, ctx.currentTime);
+    o2.frequency.exponentialRampToValueAtTime(82, ctx.currentTime + 0.5);
+    g2.gain.setValueAtTime(0.15, ctx.currentTime);
+    g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+    o2.start(ctx.currentTime); o2.stop(ctx.currentTime + 0.6);
+  }, 380);
+}
+const ALERT_SOUNDS = [playChime, playBell, playPulse, playDigital];
+function playAlertSound(idx) {
+  try { ALERT_SOUNDS[idx == null ? S.alertSound : idx](getAudioCtx()); } catch (e) {}
+}
+
+// New sounds in the same family.
+function tone(ctx, type, f0, f1, start, dur, vol) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(f0, start);
+  if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, start + dur);
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(vol, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+// "Dose logged": a quick rising three-note sine arpeggio (a short Chime).
+function playLogged() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    [659.25, 880, 1318.5].forEach((f, i) => tone(ctx, 'sine', f, f, t + i * 0.085, 0.55, 0.22));
+  } catch (e) {}
+}
+// Save toggle: a two-step square blip up (saved) or down (unsaved), like Pulse.
+function playSaveToggle(on) {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    const a = on ? 660 : 990, b = on ? 990 : 660;
+    tone(ctx, 'square', a, a, t, 0.07, 0.08);
+    tone(ctx, 'square', b, b, t + 0.08, 0.09, 0.08);
+  } catch (e) {}
+}
+// Remove: a short falling sawtooth through a band-pass (a short Digital).
+function playRemove() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sawtooth'; filter.type = 'bandpass'; filter.frequency.setValueAtTime(1000, t);
+    osc.frequency.setValueAtTime(330, t);
+    osc.frequency.exponentialRampToValueAtTime(90, t + 0.3);
+    gain.gain.setValueAtTime(0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.start(t); osc.stop(t + 0.35);
+  } catch (e) {}
+}
+// Synced: two soft bell partials (a tiny Bell).
+function playSynced() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    tone(ctx, 'sine', 1320, 1320, t, 0.6, 0.14);
+    tone(ctx, 'sine', 1760, 1760, t + 0.1, 0.7, 0.1);
+  } catch (e) {}
+}
+
+// ══════════════════════════════════════════════════════
+//  NOTIFICATIONS / STORAGE PERMISSIONS (best effort)
+// ══════════════════════════════════════════════════════
+function requestPersistentStorage() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+function requestNotifyPermission() {
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+}
+function fireLocalNotification(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, tag: 'med-tracker-' + Date.now() });
+    }
+  } catch (e) {}
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
+let curTab = 'now';
+function switchTab(tab) {
+  curTab = tab;
+  ['now', 'dose', 'history', 'settings'].forEach(t => {
+    $('tab-' + t).classList.toggle('selected', t === tab);
+    $(t + '-panel').classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'now') { activeSig = ''; updateActive(Date.now()); }
+  if (tab === 'dose') { renderSaved(); renderPreview(); updateTakenHint(); }
+  if (tab === 'history') renderHistory();
+  if (tab === 'settings') renderSettings();
+}
+
+// ══════════════════════════════════════════════════════
+//  CLOCK (Now tab) — Segment / Digital / Analog, in the
+//  chosen time format.
+// ══════════════════════════════════════════════════════
+function buildAnalogFace() {
+  const g = $('analog-ticks');
+  g.innerHTML = '';
+  const cx = 100, cy = 100;
+  const dec = S.timeFormat === 'decimal';
+  const n = dec ? 50 : 60, per = dec ? 5 : 5;
+  for (let i = 0; i < n; i++) {
+    const rad = (i * 360 / n - 90) * Math.PI / 180;
+    const isMajor = i % per === 0;
+    const outerR = 92, innerR = isMajor ? 76 : 84;
+    const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    tick.setAttribute('x1', cx + outerR * Math.cos(rad)); tick.setAttribute('y1', cy + outerR * Math.sin(rad));
+    tick.setAttribute('x2', cx + innerR * Math.cos(rad)); tick.setAttribute('y2', cy + innerR * Math.sin(rad));
+    tick.setAttribute('class', isMajor ? 'analog-tick analog-tick-major' : 'analog-tick');
+    g.appendChild(tick);
+    if (isMajor) {
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', cx + 64 * Math.cos(rad)); text.setAttribute('y', cy + 64 * Math.sin(rad));
+      text.setAttribute('class', 'analog-num');
+      text.textContent = dec ? String(i / 5) : String(i / 5 || 12);
+      g.appendChild(text);
+    }
+  }
+}
+function buildClock() {
+  const std = S.timeFormat !== 'decimal';
+  clockDigits = buildRow($('clock-seg-row'), std ? STD_PATTERN : DEC_PATTERN);
+  $('clock-seg-row').classList.toggle('std', std);
+  $('clock-seg-wrap').classList.toggle('std', std);
+  $('clock-analog-label').textContent = std ? 'standard analog' : 'decimal analog';
+  buildAnalogFace();
+}
+function applyClockStyle() {
+  ['seg', 'digital', 'analog'].forEach(s => {
+    $('style-' + s).classList.toggle('selected', S.clockStyle === s);
+    $('clock-' + s + '-card').classList.toggle('hidden', S.clockStyle !== s);
+  });
+}
+function setClockStyle(style) {
+  S.clockStyle = style;
+  saveSettings();
+  applyClockStyle();
+  renderClock(Date.now());
+}
+function renderClock(now) {
+  const f = S.timeFormat;
+  let digits, timeStr, label = 'hours &nbsp;·&nbsp; min &nbsp;·&nbsp; sec';
+  if (f === 'decimal') {
+    const p = decParts(now);
+    digits = String(p.h) + pad(p.m) + pad(p.s);
+    timeStr = `${p.h}:${pad(p.m)}:${pad(p.s)}`;
+  } else {
+    const d = new Date(now);
+    let h = d.getHours();
+    if (f === '12') { label += ` &nbsp;·&nbsp; ${h >= 12 ? 'pm' : 'am'}`; h = h % 12 || 12; }
+    digits = pad(h) + pad(d.getMinutes()) + pad(d.getSeconds());
+    timeStr = `${f === '12' ? h : pad(h)}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  if (S.clockStyle === 'seg') {
+    writeToRow(clockDigits, digits);
+    if ($('clock-seg-label').innerHTML !== label) $('clock-seg-label').innerHTML = label;
+  } else if (S.clockStyle === 'digital') {
+    $('clock-digital-time').textContent = timeStr;
+    if ($('clock-digital-label').innerHTML !== label) $('clock-digital-label').innerHTML = label;
+  } else {
+    let ha, ma, sa;
+    if (f === 'decimal') {
+      const frac = dayFrac(now), decH = frac * 10, decM = (decH % 1) * 100, decS = (decM % 1) * 100;
+      ha = frac * 360; ma = decM / 100 * 360; sa = decS / 100 * 360;
+    } else {
+      const d = new Date(now), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60;
+      ha = ((d.getHours() % 12) + m / 60) / 12 * 360; ma = m / 60 * 360; sa = s / 60 * 360;
+    }
+    $('analog-hand-h').setAttribute('transform', `rotate(${ha} 100 100)`);
+    $('analog-hand-m').setAttribute('transform', `rotate(${ma} 100 100)`);
+    $('analog-hand-s').setAttribute('transform', `rotate(${sa} 100 100)`);
+  }
+  $('clock-info').textContent = `${fmtTime(now, true)} ${formatName()} · ${fmtDate(now)}`;
+}
+
+// ══════════════════════════════════════════════════════
+//  GRAPHS (SVG)
+// ══════════════════════════════════════════════════════
+function curvePoints(d, t0, t1, x, y, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = t0 + (t1 - t0) * i / n;
+    pts.push(`${x(t).toFixed(1)},${y(level(d, t)).toFixed(1)}`);
+  }
+  return pts;
+}
+// One dose: come-up (yellow), peak (red), come-down (blue). The part
+// already lived through is drawn solid; what's still ahead is tinted.
+// A vertical line marks the current time on the curve.
+function doseGraphSVG(d, now, uidKey) {
+  const W = 320, H = 156, L = 12, R = 12, T = 16, B = 32;
+  const pw = W - L - R, ph = H - T - B;
+  const tot = Math.max(1, total(d));
+  const x = t => L + pw * t / tot, y = v => T + ph * (1 - v);
+  const base = y(0);
+  const segs = [
+    { t0: 0, t1: d.up, c: COLORS.yellow, lab: 'UP' },
+    { t0: d.up, t1: d.up + d.peak, c: COLORS.red, lab: 'PEAK' },
+    { t0: d.up + d.peak, t1: tot, c: COLORS.blue, lab: 'DOWN' }
+  ];
+  const area = (s) => {
+    if (s.t1 <= s.t0) return '';
+    const n = Math.max(4, Math.ceil((s.t1 - s.t0) / tot * 90));
+    return [`${x(s.t0).toFixed(1)},${base}`, ...curvePoints(d, s.t0, s.t1, x, y, n), `${x(s.t1).toFixed(1)},${base}`].join(' ');
+  };
+  const elapsed = now == null ? tot : clamp(now - d.takenAt, 0, tot);
+  const nx = x(elapsed);
+  const clipId = 'clip-' + uidKey;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, sans-serif">`;
+  svg += `<defs><clipPath id="${clipId}"><rect x="0" y="0" width="${nx.toFixed(1)}" height="${H}"/></clipPath></defs>`;
+  // faint grid
+  for (let i = 1; i < 4; i++) svg += `<line x1="${L}" x2="${W - R}" y1="${(T + ph * i / 4).toFixed(1)}" y2="${(T + ph * i / 4).toFixed(1)}" stroke="${COLORS.ink}" stroke-opacity="0.08" stroke-width="1"/>`;
+  segs.forEach(s => { const a = area(s); if (a) svg += `<polygon points="${a}" fill="${s.c}" fill-opacity="0.22"/>`; });
+  svg += `<g clip-path="url(#${clipId})">`;
+  segs.forEach(s => { const a = area(s); if (a) svg += `<polygon points="${a}" fill="${s.c}"/>`; });
+  svg += `</g>`;
+  // phase boundaries
+  [d.up, d.up + d.peak].forEach(t => { if (t > 0 && t < tot) svg += `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${T}" y2="${base}" stroke="${COLORS.ink}" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 3"/>`; });
+  // curve outline
+  svg += `<polyline points="${curvePoints(d, 0, tot, x, y, 160).join(' ')}" fill="none" stroke="${COLORS.ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  svg += `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="${COLORS.ink}" stroke-width="2"/>`;
+  // phase names (white on the solid part already lived through, ink on the tinted part ahead)
+  segs.forEach(s => {
+    const w = x(s.t1) - x(s.t0), cx = (x(s.t0) + x(s.t1)) / 2;
+    if (w <= 30) return;
+    const solid = cx <= nx && s.c !== COLORS.yellow;
+    svg += `<text x="${cx.toFixed(1)}" y="${base - 6}" text-anchor="middle" font-size="8" font-weight="800" letter-spacing="1.5" fill="${solid ? '#fff' : COLORS.ink}" fill-opacity="${solid ? 0.95 : 0.6}">${s.lab}</text>`;
+  });
+  // time labels under the axis: start and end always, the peak edges where they fit
+  const marks = [0, tot, d.up, d.up + d.peak];
+  const placed = [];
+  marks.forEach((t, i) => {
+    const px = x(t), lab = fmtTimeShort(d.takenAt + t), w = lab.length * 5.4;
+    const anchor = i === 0 ? 'start' : i === 1 ? 'end' : 'middle';
+    const tx = i === 0 ? px - 2 : i === 1 ? px + 2 : px;
+    const l = anchor === 'start' ? tx : anchor === 'end' ? tx - w : tx - w / 2, r = l + w;
+    if (i > 1 && (t <= 0 || t >= tot || placed.some(p => l < p[1] + 6 && r > p[0] - 6))) return;
+    placed.push([l, r]);
+    svg += `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${base}" y2="${base + 4}" stroke="${COLORS.ink}" stroke-width="2"/>`;
+    svg += `<text x="${tx.toFixed(1)}" y="${base + 16}" text-anchor="${anchor}" font-size="9" font-weight="700" fill="${COLORS.ink}">${esc(lab)}</text>`;
+  });
+  // now marker
+  if (now != null && now >= d.takenAt && now <= d.takenAt + tot) {
+    const ny = y(level(d, elapsed));
+    svg += `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${T - 8}" y2="${base}" stroke="${COLORS.ink}" stroke-width="2"/>`;
+    svg += `<rect x="${(nx - 14).toFixed(1)}" y="0" width="28" height="11" fill="${COLORS.ink}"/>`;
+    svg += `<text x="${nx.toFixed(1)}" y="8.5" text-anchor="middle" font-size="7.5" font-weight="800" letter-spacing="1" fill="#fff">NOW</text>`;
+    svg += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="5.5" fill="#fff" stroke="${COLORS.ink}" stroke-width="2.5"/>`;
+  }
+  return svg + `</svg>`;
+}
+
+// One day: every dose that overlaps the day, each in its own colour.
+function dayChartSVG(dayStart, dayEnd, list, now) {
+  const W = 320, H = 118, L = 10, R = 10, T = 10, B = 24;
+  const pw = W - L - R, ph = H - T - B;
+  const x = ms => L + pw * (ms - dayStart) / (dayEnd - dayStart), y = v => T + ph * (1 - v);
+  const base = y(0);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Poppins, sans-serif">`;
+  // hour grid + labels
+  let ticks = [];
+  if (S.timeFormat === 'decimal') {
+    for (let i = 0; i <= 10; i++) ticks.push({ f: i / 10, lab: i < 10 ? String(i) : '', major: true });
+  } else {
+    for (let h = 0; h <= 24; h += 3) {
+      const lab = h === 24 ? '' : S.timeFormat === '24' ? pad(h) : (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+      ticks.push({ f: h / 24, lab: h % 6 === 0 ? lab : '', major: h % 6 === 0 });
+    }
+  }
+  ticks.forEach(tk => {
+    const px = L + pw * tk.f;
+    svg += `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${T}" y2="${base}" stroke="${COLORS.ink}" stroke-opacity="${tk.major ? 0.12 : 0.06}" stroke-width="1"/>`;
+    if (tk.lab) svg += `<text x="${px.toFixed(1)}" y="${base + 15}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${COLORS.ink}" fill-opacity="0.6">${tk.lab}</text>`;
+  });
+  list.forEach(({ d, color }) => {
+    const a = Math.max(d.takenAt, dayStart), b = Math.min(d.takenAt + total(d), dayEnd);
+    if (b <= a) return;
+    const n = Math.max(6, Math.ceil((b - a) / (dayEnd - dayStart) * 200));
+    const pts = [];
+    for (let i = 0; i <= n; i++) { const ms = a + (b - a) * i / n; pts.push(`${x(ms).toFixed(1)},${y(level(d, ms - d.takenAt)).toFixed(1)}`); }
+    svg += `<polygon points="${x(a).toFixed(1)},${base} ${pts.join(' ')} ${x(b).toFixed(1)},${base}" fill="${color}" fill-opacity="0.28"/>`;
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    if (d.takenAt >= dayStart) svg += `<path d="M${x(d.takenAt).toFixed(1)} ${base} l-4 6 h8 z" fill="${COLORS.ink}"/>`;
+  });
+  svg += `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="${COLORS.ink}" stroke-width="2"/>`;
+  if (now != null && now >= dayStart && now < dayEnd) {
+    const nx = x(now);
+    svg += `<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${T - 4}" y2="${base}" stroke="${COLORS.red}" stroke-width="2"/>`;
+    svg += `<circle cx="${nx.toFixed(1)}" cy="${T - 4}" r="3" fill="${COLORS.red}"/>`;
+  }
+  return svg + `</svg>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  NOW TAB — active doses
+// ══════════════════════════════════════════════════════
+let activeSig = '';
+function activeDoses(now) {
+  return liveDoses().filter(d => now >= d.takenAt - 60000 && now < d.takenAt + total(d)).sort((a, b) => a.takenAt - b.takenAt);
+}
+function findSavedByName(name) {
+  const n = String(name || '').trim().toLowerCase();
+  return liveMeds().find(m => m.name.trim().toLowerCase() === n);
+}
+function buildActiveCards(list) {
+  const box = $('active-list');
+  box.innerHTML = list.map(d => `
+    <div class="card dose-card" data-id="${d.id}">
+      <div class="dose-head">
+        <div>
+          <div class="dose-name">${esc(d.name)}</div>
+          <div class="dose-meta" data-f="meta"></div>
+        </div>
+        <label class="save-mini">Saved<span class="switch red"><input type="checkbox" data-save="${d.id}"${findSavedByName(d.name) ? ' checked' : ''}><span class="slider"></span></span></label>
+      </div>
+      <div class="phase-row">
+        <span class="phase-chip" data-f="chip"></span>
+        <div class="phase-left"><div class="phase-left-time" data-f="left"></div><div class="phase-left-cap" data-f="cap"></div></div>
+      </div>
+      <div class="graph-wrap" data-f="graph"></div>
+      <div class="graph-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--yellow)"></span>come-up</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--red)"></span>peak</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--blue)"></span>come-down</span>
+      </div>
+      <div class="info-line" data-f="foot"></div>
+      <div class="btn-row"><button class="btn btn-danger-light btn-sm no-click" data-remove="${d.id}">Remove</button></div>
+    </div>`).join('');
+  box.querySelectorAll('[data-save]').forEach(inp => inp.addEventListener('change', () => {
+    const d = doses.find(x => x.id === inp.dataset.save);
+    if (!d) return;
+    if (inp.checked) upsertMed(d);
+    else { const m = findSavedByName(d.name); if (m) removeMed(m.id, true); }
+    playSaveToggle(inp.checked);
+  }));
+  box.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeDose(b.dataset.remove)));
+}
+function updateActive(now) {
+  const list = activeDoses(now);
+  const sig = list.map(d => d.id + ':' + d.updated).join('|') + '|' + S.timeFormat + '|' + liveMeds().length;
+  if (sig !== activeSig) { activeSig = sig; buildActiveCards(list); }
+  $('active-empty').classList.toggle('hidden', list.length > 0);
+  $('active-title').classList.toggle('hidden', list.length === 0);
+  $('active-title').textContent = list.length === 1 ? 'Active' : `Active · ${list.length}`;
+  list.forEach(d => {
+    const card = $('active-list').querySelector(`[data-id="${d.id}"]`);
+    if (!card) return;
+    const ph = phaseOf(d, now);
+    const f = k => card.querySelector(`[data-f="${k}"]`);
+    f('meta').textContent = [d.dose, 'taken ' + fmtTime(d.takenAt)].filter(Boolean).join(' · ');
+    const chip = f('chip');
+    chip.className = 'phase-chip ' + ph.key;
+    chip.textContent = now < d.takenAt ? 'Starting' : ph.label;
+    f('left').textContent = fmtDur(ph.left, true);
+    f('cap').textContent = ph.cap;
+    f('graph').innerHTML = doseGraphSVG(d, now, d.id);
+    const pct = Math.round(level(d, now - d.takenAt) * 100);
+    f('foot').textContent = `${pct}% of peak · peak ${fmtTime(d.takenAt + d.up)}–${fmtTime(d.takenAt + d.up + d.peak)} · ends ${fmtTime(d.takenAt + total(d))}`;
+  });
+}
+
+function removeDose(id) {
+  const d = doses.find(x => x.id === id);
+  if (!d || !confirm(`Remove ${d.name}${d.dose ? ' ' + d.dose : ''} (taken ${fmtTime(d.takenAt)}, ${fmtDate(d.takenAt)}) from your log?`)) return;
+  const i = doses.indexOf(d);
+  doses[i] = { id: d.id, name: d.name, takenAt: d.takenAt, deleted: true, updated: Date.now() };
+  saveDoses();
+  markDirty(monthPath(monthKey(d.takenAt)), `Remove ${d.name}`);
+  playRemove();
+  dataChanged();
+}
+
+// ══════════════════════════════════════════════════════
+//  PHASE ALERTS — fire once per dose per phase change,
+//  only while the app is open. Changes that happened more
+//  than two minutes ago (e.g. while the app was closed)
+//  are marked silently instead of alerting late.
+// ══════════════════════════════════════════════════════
+let alertQueue = [], alertRepeat = null, alertShowing = false;
+const ALERT_TEXT = {
+  peak: { msg: '▲ Peak Reached ▲', cls: '', title: 'Peak reached' },
+  down: { msg: '▼ Coming Down ▼', cls: 'down', title: 'Coming down' },
+  end:  { msg: '● Worn Off ●', cls: 'done', title: 'Worn off' }
+};
+function checkAlerts(now) {
+  let changed = false;
+  liveDoses().forEach(d => {
+    const end = d.takenAt + total(d);
+    if (now - end > 2 * 86400000) return;
+    const done = alerted[d.id] || (alerted[d.id] = []);
+    [['peak', d.takenAt + d.up], ['down', d.takenAt + d.up + d.peak], ['end', end]].forEach(([ev, t]) => {
+      if (now >= t && !done.includes(ev)) {
+        // a phase of zero length (e.g. no peak plateau) only alerts for the later event
+        done.push(ev); changed = true;
+        if (S.alerts && now - t < 120000) {
+          const skip = (ev === 'peak' && d.peak === 0 && d.fade > 0) || (ev === 'down' && d.fade === 0);
+          if (!skip) alertQueue.push({ ev, d });
+        }
+      }
+    });
+  });
+  // forget doses that ended long ago
+  Object.keys(alerted).forEach(id => {
+    const d = doses.find(x => x.id === id);
+    if (!d || d.deleted || now - (d.takenAt + total(d)) > 3 * 86400000) { delete alerted[id]; changed = true; }
+  });
+  if (changed) saveAlerted();
+  if (!alertShowing && alertQueue.length) showNextAlert();
+}
+function showNextAlert() {
+  let a;
+  do { a = alertQueue.shift(); } while (a && (doses.find(x => x.id === a.d.id) || {}).deleted);   // skip doses removed since
+  if (!a) return;
+  alertShowing = true;
+  const t = ALERT_TEXT[a.ev];
+  $('alarm-msg').textContent = t.msg;
+  $('alarm-msg').className = 'alarm-msg ' + t.cls;
+  const sub = [a.d.name, a.d.dose].filter(Boolean).join(' · ') + ' · ' + fmtTime(Date.now());
+  $('alarm-sub').textContent = sub;
+  $('alarm-overlay').classList.add('active');
+  fireLocalNotification(`${a.d.name} — ${t.title}`, sub);
+  let plays = 0;
+  playAlertSound();
+  const gap = [2500, 3000, 1800, 2000][S.alertSound];
+  alertRepeat = setInterval(() => { if (++plays >= 2) { clearInterval(alertRepeat); alertRepeat = null; } playAlertSound(); }, gap);
+}
+function dismissAlert() {
+  if (alertRepeat) { clearInterval(alertRepeat); alertRepeat = null; }
+  $('alarm-overlay').classList.remove('active');
+  alertShowing = false;
+  if (alertQueue.length) setTimeout(showNextAlert, 250);
+}
+
+// ══════════════════════════════════════════════════════
+//  DOSE FORM
+//  Zeros/defaults render grey; tapping a default field
+//  clears it so you can just type (as in the timer).
+// ══════════════════════════════════════════════════════
+const DUR_KEYS = ['up', 'peak', 'fade'];
+const fieldDefaults = {};
+function initFillInInput(input, def) {
+  fieldDefaults[input.id] = def;
+  input.classList.add('input-default-value');
+  input.addEventListener('focus', function () {
+    if (this.classList.contains('input-default-value')) this.value = ''; else this.select();
+  });
+  input.addEventListener('input', function () { this.classList.remove('input-default-value'); });
+  input.addEventListener('blur', function () { if (this.value === '') setField(this.id, null); });
+}
+function setField(id, val) {
+  const el = $(id);
+  if (val == null || val === '') { el.value = fieldDefaults[id]; el.classList.add('input-default-value'); }
+  else { el.value = val; el.classList.remove('input-default-value'); }
+}
+function fieldIsDefault(id) { return $(id).classList.contains('input-default-value'); }
+['up-h', 'peak-h', 'fade-h', 'tk-h'].forEach(id => initFillInInput($(id), '0'));
+['up-m', 'peak-m', 'fade-m', 'tk-m'].forEach(id => initFillInInput($(id), '00'));
+
+function readDur(k) {
+  const h = Math.max(0, intVal(k + '-h'));
+  if (S.timeFormat === 'decimal') return h * DEC_H + clamp(intVal(k + '-m'), 0, 99) * DEC_M;
+  return h * 3600000 + clamp(intVal(k + '-m'), 0, 59) * 60000;
+}
+function writeDur(k, ms) {
+  if (!ms) { setField(k + '-h', null); setField(k + '-m', null); return; }
+  let h, m;
+  if (S.timeFormat === 'decimal') { const t = Math.round(ms / DEC_M); h = Math.floor(t / 100); m = t % 100; }
+  else { const t = Math.round(ms / 60000); h = Math.floor(t / 60); m = t % 60; }
+  setField(k + '-h', String(h));
+  setField(k + '-m', pad(m));
+}
+function formDurs() { return { up: readDur('up'), peak: readDur('peak'), fade: readDur('fade') }; }
+
+let takenPM = false;
+function setTakenPM(pm) {
+  takenPM = pm;
+  $('tk-am').classList.toggle('selected', !pm);
+  $('tk-pm').classList.toggle('selected', pm);
+  updateTakenHint();
+}
+function readTaken() {
+  const now = Date.now();
+  if ($('taken-now').checked) return now;
+  const [a, b] = dayBounds(now);
+  const h = intVal('tk-h'), m = intVal('tk-m');
+  let t;
+  if (S.timeFormat === 'decimal') {
+    t = a + (clamp(h, 0, 9) * 100 + clamp(m, 0, 99)) / 1000 * (b - a);
+  } else {
+    let hh = clamp(h, 0, 23);
+    if (S.timeFormat === '12') hh = (clamp(h, 1, 12) % 12) + (takenPM ? 12 : 0);
+    const d = new Date(a); d.setHours(hh, clamp(m, 0, 59), 0, 0);
+    t = d.getTime();
+  }
+  if (t > now + 60000) { const d = new Date(t); d.setDate(d.getDate() - 1); t = d.getTime(); }   // a time later than now means yesterday
+  return t;
+}
+function writeTaken(ms) {
+  if (S.timeFormat === 'decimal') {
+    const p = decParts(ms);
+    setField('tk-h', String(p.h)); setField('tk-m', pad(p.m));
+  } else {
+    const d = new Date(ms);
+    let h = d.getHours();
+    if (S.timeFormat === '12') { setTakenPM(h >= 12); h = h % 12 || 12; }
+    setField('tk-h', String(h)); setField('tk-m', pad(d.getMinutes()));
+  }
+}
+function updateTakenHint() {
+  if ($('taken-now').checked) return;
+  const t = readTaken();
+  const today = dayBounds(Date.now())[0];
+  const when = t >= today ? 'today' : 'yesterday';
+  const ago = Date.now() - t;
+  $('taken-hint').textContent = `taken ${fmtTime(t)} ${when} · ${fmtDur(ago)} ago`;
+}
+function applyFormatLabels() {
+  const dec = S.timeFormat === 'decimal';
+  document.querySelectorAll('.dur-m-label').forEach(el => { el.textContent = dec ? 'Min (00–99)' : 'Min (00–59)'; });
+  ['up-m', 'peak-m', 'fade-m'].forEach(id => { $(id).max = dec ? 99 : 59; });
+  $('timing-format').textContent = dec ? 'decimal h : m' : 'standard h : m';
+  $('tk-h-label').textContent = dec ? 'Hour (0–9)' : S.timeFormat === '12' ? 'Hour (1–12)' : 'Hour (0–23)';
+  $('tk-m-label').textContent = dec ? 'Min (00–99)' : 'Min (00–59)';
+  $('tk-h').max = dec ? 9 : S.timeFormat === '12' ? 12 : 23;
+  $('tk-m').max = dec ? 99 : 59;
+  $('ampm-row').classList.toggle('hidden', S.timeFormat !== '12');
+}
+
+let previewQueued = false;
+function renderPreview() {
+  const v = formDurs();
+  const d = { id: 'preview', takenAt: $('taken-now').checked ? Date.now() : readTaken(), ...v };
+  const tot = total(d);
+  $('preview-total').textContent = fmtDur(tot);
+  $('preview-graph').innerHTML = tot > 0
+    ? doseGraphSVG(d, null, 'preview')
+    : `<div class="info-line" style="padding:1.6rem 0.5rem">enter the timing to see the curve</div>`;
+}
+['up', 'peak', 'fade'].forEach(k => ['-h', '-m'].forEach(s => $(k + s).addEventListener('input', () => { formMsg(''); renderPreview(); })));
+['tk-h', 'tk-m'].forEach(id => $(id).addEventListener('input', () => { updateTakenHint(); renderPreview(); }));
+$('med-name').addEventListener('input', () => {
+  formMsg('');
+  const m = findSavedByName($('med-name').value);
+  $('save-med').checked = !!m || $('save-med').checked && !selectedMedId;
+  if (!m) selectedMedId = null;
+  renderSavedSelection();
+});
+$('taken-now').addEventListener('change', () => {
+  const now = $('taken-now').checked;
+  $('taken-fields').classList.toggle('hidden', now);
+  if (!now) { writeTaken(Date.now()); updateTakenHint(); }
+  playButtonClickSound();
+  renderPreview();
+});
+$('save-med').addEventListener('change', () => playSaveToggle($('save-med').checked));
+
+function formMsg(text, ok) {
+  $('form-msg').textContent = text;
+  $('form-msg').classList.toggle('ok', !!ok);
+}
+let selectedMedId = null;
+function fillForm(src, keepTaken) {
+  $('med-name').value = src.name || '';
+  $('med-dose').value = src.dose || '';
+  $('med-note').value = '';
+  DUR_KEYS.forEach(k => writeDur(k, src[k] || 0));
+  const saved = findSavedByName(src.name);
+  selectedMedId = saved ? saved.id : null;
+  $('save-med').checked = !!saved;
+  if (!keepTaken) { $('taken-now').checked = true; $('taken-fields').classList.add('hidden'); }
+  formMsg('');
+  renderSavedSelection();
+  renderPreview();
+}
+function clearForm(withSound) {
+  $('med-name').value = ''; $('med-dose').value = ''; $('med-note').value = '';
+  DUR_KEYS.forEach(k => writeDur(k, 0));
+  $('taken-now').checked = true; $('taken-fields').classList.add('hidden');
+  $('save-med').checked = false;
+  selectedMedId = null;
+  formMsg('');
+  renderSavedSelection();
+  renderPreview();
+}
+
+function startTracking() {
+  const name = $('med-name').value.trim().replace(/\s+/g, ' ');
+  if (!name) { formMsg('Enter the medication name'); playButtonClickSound(); $('med-name').focus(); return; }
+  const v = formDurs();
+  if (v.up + v.peak + v.fade <= 0) { formMsg('Enter how long it takes to peak, how long the peak lasts, and how long it fades'); playButtonClickSound(); return; }
+  const takenAt = readTaken();
+  const d = {
+    id: uid(), name, dose: $('med-dose').value.trim(), takenAt,
+    up: v.up, peak: v.peak, fade: v.fade,
+    note: $('med-note').value.trim(), updated: Date.now()
+  };
+  doses.push(d);
+  saveDoses();
+  markDirty(monthPath(monthKey(takenAt)), `Log ${name}${d.dose ? ' ' + d.dose : ''}`);
+  if ($('save-med').checked) upsertMed(d, true);
+  // phases already behind a dose logged late are marked without alerting
+  checkAlerts(Date.now());
+  playLogged();
+  requestNotifyPermission();
+  requestPersistentStorage();
+  getAudioCtx();
+  clearForm();
+  switchTab('now');
+}
+
+// ══════════════════════════════════════════════════════
+//  SAVED MEDICATIONS
+// ══════════════════════════════════════════════════════
+function medSummary(m) { return `up ${fmtDur(m.up)} · peak ${fmtDur(m.peak)} · fade ${fmtDur(m.fade)}`; }
+function upsertMed(src, quiet) {
+  const name = src.name.trim();
+  const existing = findSavedByName(name);
+  const rec = { id: existing ? existing.id : uid(), name, dose: src.dose || '', up: src.up, peak: src.peak, fade: src.fade, updated: Date.now() };
+  if (existing) {
+    if (existing.dose === rec.dose && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade) return existing;
+    meds[meds.indexOf(existing)] = rec;
+  } else meds.push(rec);
+  saveMeds();
+  markDirty(medsPath(), `${existing ? 'Update' : 'Save'} ${name}`);
+  if (!quiet) dataChanged();
+  return rec;
+}
+function removeMed(id, quiet) {
+  const m = meds.find(x => x.id === id);
+  if (!m) return;
+  meds[meds.indexOf(m)] = { id: m.id, name: m.name, deleted: true, updated: Date.now() };
+  saveMeds();
+  markDirty(medsPath(), `Unsave ${m.name}`);
+  if (selectedMedId === id) { selectedMedId = null; $('save-med').checked = false; }
+  if (!quiet) dataChanged();
+}
+function renderSaved() {
+  const list = liveMeds().sort((a, b) => a.name.localeCompare(b.name));
+  $('saved-card').classList.toggle('hidden', !list.length);
+  $('saved-list').innerHTML = list.map(m => `
+    <div class="saved-row" data-med="${m.id}">
+      <button class="saved-pick" type="button" data-pick="${m.id}">
+        <span class="saved-name">${esc(m.name)}${m.dose ? ` <small style="font-weight:600;opacity:.55">${esc(m.dose)}</small>` : ''}</span>
+        <span class="saved-sum">${esc(medSummary(m))}</span>
+      </button>
+      <button class="icon-x no-click" type="button" data-unsave="${m.id}" aria-label="Remove from saved">×</button>
+    </div>`).join('');
+  $('saved-list').querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const m = meds.find(x => x.id === b.dataset.pick);
+    if (m) fillForm(m, true);
+  }));
+  $('saved-list').querySelectorAll('[data-unsave]').forEach(b => b.addEventListener('click', () => {
+    const m = meds.find(x => x.id === b.dataset.unsave);
+    if (!m || !confirm(`Remove ${m.name} from your saved medications? Your history keeps every dose.`)) return;
+    removeMed(m.id);
+    playSaveToggle(false);
+  }));
+  renderSavedSelection();
+}
+function renderSavedSelection() {
+  $('saved-list').querySelectorAll('.saved-row').forEach(r => r.classList.toggle('selected', r.dataset.med === selectedMedId));
+}
+
+// ══════════════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════════════
+let historyDays = 14;
+function showMoreHistory() { historyDays += 14; renderHistory(); }
+function dayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function renderHistory() {
+  $('history-banner').classList.toggle('hidden', ghReady());
+  const all = liveDoses().sort((a, b) => b.takenAt - a.takenAt);
+  const byDay = new Map();
+  all.forEach(d => { const k = dayKey(d.takenAt); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(d); });
+  const keys = [...byDay.keys()];
+  $('history-empty').classList.toggle('hidden', keys.length > 0);
+  $('history-more-row').classList.toggle('hidden', keys.length <= historyDays);
+  const now = Date.now();
+  const thisYear = new Date().getFullYear();
+  $('history-list').innerHTML = keys.slice(0, historyDays).map(k => {
+    const items = byDay.get(k).slice().sort((a, b) => a.takenAt - b.takenAt);
+    const [ds, de] = dayBounds(items[0].takenAt);
+    // colour per medication name, stable within the day
+    const names = [];
+    items.forEach(d => { const n = d.name.toLowerCase(); if (!names.includes(n)) names.push(n); });
+    const colorOf = d => DOSE_COLORS[names.indexOf(d.name.toLowerCase()) % DOSE_COLORS.length];
+    // doses from the day before that are still active after midnight
+    const spill = all.filter(d => d.takenAt < ds && d.takenAt + total(d) > ds).map(d => ({ d, color: COLORS.ink }));
+    const chart = dayChartSVG(ds, de, [...spill, ...items.map(d => ({ d, color: colorOf(d) }))], now);
+    const isToday = dayKey(now) === k;
+    const label = isToday ? 'Today' : dayKey(now - 86400000) === k ? 'Yesterday' : fmtDate(ds, new Date(ds).getFullYear() !== thisYear);
+    return `
+      <div class="card day-card">
+        <div class="title-row">
+          <div class="alarm-title">${esc(label)}</div>
+          <div class="title-aside">${items.length} dose${items.length === 1 ? '' : 's'}${isToday ? '' : ' · ' + esc(fmtDate(ds))}</div>
+        </div>
+        <div class="graph-wrap">${chart}</div>
+        ${spill.length ? `<div class="info-line">dark curve · still active from the day before</div>` : ''}
+        <div class="hist-list">
+          ${items.slice().reverse().map(d => `
+            <div class="hist-row">
+              <span class="hist-swatch" style="background:${colorOf(d)}"></span>
+              <span class="hist-time">${esc(fmtTime(d.takenAt))}</span>
+              <span class="hist-main">
+                <span class="hist-name">${esc(d.name)}${d.dose ? ` <small>${esc(d.dose)}</small>` : ''}</span>
+                <span class="hist-sub">peak ${esc(fmtTime(d.takenAt + d.up))}–${esc(fmtTime(d.takenAt + d.up + d.peak))} · ends ${esc(fmtTime(d.takenAt + total(d)))}${now < d.takenAt + total(d) ? ' · active' : ''}</span>
+                ${d.note ? `<span class="hist-note">${esc(d.note)}</span>` : ''}
+              </span>
+              <button class="hist-btn" type="button" data-again="${d.id}">Again</button>
+              <button class="hist-btn del no-click" type="button" data-del="${d.id}" aria-label="Remove">×</button>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+  $('history-list').querySelectorAll('[data-again]').forEach(b => b.addEventListener('click', () => {
+    const d = doses.find(x => x.id === b.dataset.again);
+    if (!d) return;
+    switchTab('dose');
+    fillForm(d);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  $('history-list').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeDose(b.dataset.del)));
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════
+function setTimeFormat(f) {
+  if (f === S.timeFormat) return;
+  // carry the form's values across into the new format
+  const durs = formDurs();
+  const nowChecked = $('taken-now').checked;
+  const taken = nowChecked ? null : readTaken();
+  S.timeFormat = f;
+  saveSettings();
+  applyFormatLabels();
+  DUR_KEYS.forEach(k => writeDur(k, durs[k]));
+  if (taken != null) writeTaken(taken);
+  buildClock();
+  renderClock(Date.now());
+  activeSig = '';
+  renderSettings();
+  renderStatus();
+}
+function selectAlertSound(i) {
+  S.alertSound = i;
+  saveSettings();
+  renderSettings();
+  playAlertSound(i);
+}
+function renderSettings() {
+  ['decimal', '12', '24'].forEach(f => $('fmt-' + f).classList.toggle('selected', S.timeFormat === f));
+  const now = Date.now();
+  $('fmt-hint').textContent = S.timeFormat === 'decimal'
+    ? `now ${fmtTime(now)} · 10 hours of 100 minutes a day`
+    : `now ${fmtTime(now)} · standard ${S.timeFormat}-hour time`;
+  $('set-alerts').checked = S.alerts;
+  $('set-clicks').checked = S.clicks;
+  document.querySelectorAll('#alert-sounds .alarm-btn').forEach((b, i) => b.classList.toggle('selected', i === S.alertSound));
+  const ld = liveDoses(), lm = liveMeds();
+  $('data-stats').textContent = `${ld.length} dose${ld.length === 1 ? '' : 's'} · ${lm.length} saved medication${lm.length === 1 ? '' : 's'}`;
+  renderGhSettings();
+}
+$('set-alerts').addEventListener('change', () => {
+  S.alerts = $('set-alerts').checked; saveSettings(); playButtonClickSound();
+  if (S.alerts) requestNotifyPermission();
+});
+$('set-clicks').addEventListener('change', () => { S.clicks = $('set-clicks').checked; saveSettings(); playButtonClickSound(); });
+
+function exportData() {
+  const blob = new Blob([JSON.stringify({ app: 'dec_med_tracker', exported: new Date().toISOString(), medications: liveMeds(), doses: liveDoses().sort((a, b) => a.takenAt - b.takenAt) }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `med-tracker-${dayKey(Date.now())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ══════════════════════════════════════════════════════
+//  GITHUB REPOSITORY
+//  As in mdnotes: a fine-grained access key for one private
+//  repository, stored only on this device. The app talks
+//  straight to api.github.com, no server in between.
+//    medications.json      saved medications
+//    doses/YYYY-MM.json    every dose taken that month
+//  Records merge by id (newest "updated" wins), so several
+//  devices can log to the same repository.
+// ══════════════════════════════════════════════════════
+let gh = load(K.gh, null);
+let SY = Object.assign({ shas: {}, dirty: {}, lastSync: 0 }, load(K.sync, {}));
+const GH = { syncing: false, again: false, timer: null, online: true, error: '', msgs: [] };
+const saveSync = () => store(K.sync, SY);
+const ghReady = () => !!(gh && gh.token && gh.owner && gh.repo && gh.branch);
+const ghRoot = () => { const r = String((gh && gh.root) || '').replace(/^\/+|\/+$/g, ''); return r ? r + '/' : ''; };
+const medsPath = () => ghRoot() + 'medications.json';
+const monthPath = key => ghRoot() + `doses/${key}.json`;
+function monthKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+const repoPath = () => `/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}`;
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+const b64ToBytes = b => Uint8Array.from(atob(String(b).replace(/\s/g, '')), c => c.charCodeAt(0));
+function bytesToB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+
+class GhError extends Error { constructor(m, status, net) { super(m); this.status = status; this.net = net; } }
+async function ghApi(method, path, body, token) {
+  let r;
+  try {
+    r = await fetch('https://api.github.com' + path, { method, cache: 'no-store', headers: {
+      'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + (token || gh.token), 'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw new GhError("You're offline", 0, true); }
+  if (!r.ok) {
+    let msg = ''; try { msg = (await r.json()).message || ''; } catch (_) {}
+    if (r.status === 401) msg = 'GitHub rejected the access key (it may have expired)';
+    else if (r.status === 403 && /not accessible|permission/i.test(msg)) msg = "The access key isn't allowed to change this repository — give it Contents: Read and write";
+    throw new GhError(msg || ('GitHub error ' + r.status), r.status, false);
+  }
+  return r.status === 204 ? null : r.json();
+}
+async function ghGetFile(path) {
+  try {
+    const f = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}`);
+    if (Array.isArray(f)) throw new GhError(`${path} is a folder in the repository`, 0, false);
+    let content = f.content;
+    if (!content && f.size > 0) content = (await ghApi('GET', `${repoPath()}/git/blobs/${f.sha}`)).content;   // files over 1 MB
+    const text = new TextDecoder().decode(b64ToBytes(content || ''));
+    let data;
+    try { data = text.trim() ? JSON.parse(text) : {}; } catch (e) { throw new GhError(`${path} in the repository isn't valid JSON`, 0, false); }
+    return { sha: f.sha, data: data || {} };
+  } catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function ghListDir(path) {
+  try {
+    const l = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}`);
+    return Array.isArray(l) ? l : [];
+  } catch (e) { if (e.status === 404) return []; throw e; }
+}
+async function ghPutFile(path, obj, sha, message) {
+  const body = { message, content: bytesToB64(new TextEncoder().encode(JSON.stringify(obj, null, 2) + '\n')), branch: gh.branch };
+  if (sha) body.sha = sha;
+  try {
+    return (await ghApi('PUT', `${repoPath()}/contents/${encPath(path)}`, body)).content.sha;
+  } catch (e) {
+    // an empty repository has no branch yet: the first file creates it
+    if (!sha && (e.status === 404 || e.status === 422) && /branch/i.test(e.message)) {
+      delete body.branch;
+      return (await ghApi('PUT', `${repoPath()}/contents/${encPath(path)}`, body)).content.sha;
+    }
+    throw e;
+  }
+}
+async function putWithRetry(path, build, sha, msg, refetch) {
+  try { return await ghPutFile(path, build(), sha, msg); }
+  catch (e) {
+    if (e.status === 409 || (e.status === 422 && /sha|match/i.test(e.message))) {
+      const s = await refetch();            // changed elsewhere meanwhile: merge, then try once more
+      return await ghPutFile(path, build(), s, msg);
+    }
+    throw e;
+  }
+}
+function mergeRecs(local, remote) {
+  const m = new Map(local.map(r => [r.id, r]));
+  let changed = false;
+  (Array.isArray(remote) ? remote : []).forEach(r => {
+    if (!r || !r.id) return;
+    const l = m.get(r.id);
+    if (!l || (r.updated || 0) > (l.updated || 0)) { m.set(r.id, r); changed = true; }
+  });
+  return { list: [...m.values()], changed };
+}
+const canon = arr => JSON.stringify((arr || []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id))));
+const dosesInMonth = key => doses.filter(d => monthKey(d.takenAt) === key).sort((a, b) => a.takenAt - b.takenAt);
+const medsFile = () => ({ app: 'dec_med_tracker', version: 1, medications: meds.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))) });
+const monthFile = key => ({ app: 'dec_med_tracker', version: 1, month: key, doses: dosesInMonth(key) });
+
+function markDirty(path, msg) {
+  SY.dirty[path] = Date.now() + Math.random();
+  saveSync();
+  if (msg) GH.msgs.push(msg);
+  if (GH.syncing) GH.again = true;
+  scheduleSync();
+  renderStatus();
+}
+function scheduleSync(delay) {
+  clearTimeout(GH.timer);
+  if (!ghReady()) return;
+  GH.timer = setTimeout(ghSync, delay == null ? 3000 : delay);
+}
+
+async function ghSync(manual) {
+  if (!ghReady()) return;
+  if (GH.syncing) { GH.again = true; return; }
+  clearTimeout(GH.timer);
+  GH.syncing = true;
+  renderStatus();
+  const taken = GH.msgs.length;
+  const msg = taken ? GH.msgs.slice(0, 5).join('; ') + (taken > 5 ? ` (+${taken - 5} more)` : '') : 'Update medication log';
+  let pulled = false;
+  try {
+    // ── saved medications ──
+    {
+      const path = medsPath(), stamp = SY.dirty[path];
+      const f = await ghGetFile(path);
+      const remote = f ? (f.data.medications || []) : [];
+      if (f) { const r = mergeRecs(meds, remote); if (r.changed) { meds = r.list; saveMeds(); pulled = true; } }
+      const need = meds.length > 0 && (!f || canon(meds) !== canon(remote));
+      if (need) {
+        SY.shas[path] = await putWithRetry(path, medsFile, f && f.sha, msg, async () => {
+          const g = await ghGetFile(path);
+          if (g) { const r = mergeRecs(meds, g.data.medications || []); if (r.changed) { meds = r.list; saveMeds(); pulled = true; } }
+          return g && g.sha;
+        });
+      } else if (f) SY.shas[path] = f.sha;
+      if (SY.dirty[path] === stamp) delete SY.dirty[path];
+    }
+    // ── doses, one file per month ──
+    const dir = ghRoot() + 'doses/';
+    const remote = {};
+    (await ghListDir(ghRoot() + 'doses')).forEach(e => { if (e.type === 'file' && /^\d{4}-\d{2}\.json$/.test(e.name)) remote[e.path] = e.sha; });
+    const paths = new Set([...Object.keys(remote), ...Object.keys(SY.dirty).filter(p => p.startsWith(dir) && /\d{4}-\d{2}\.json$/.test(p))]);
+    for (const path of paths) {
+      const key = path.slice(dir.length, -5);
+      const stamp = SY.dirty[path];
+      const rsha = remote[path] || null;
+      let sha = rsha, remoteDoses = null;
+      if (rsha && rsha !== SY.shas[path]) {
+        const f = await ghGetFile(path);
+        if (f) {
+          sha = f.sha; remoteDoses = f.data.doses || [];
+          const r = mergeRecs(doses, remoteDoses);
+          if (r.changed) { doses = r.list; saveDoses(); pulled = true; }
+        }
+      }
+      const local = dosesInMonth(key);
+      let need;
+      if (remoteDoses) need = canon(local) !== canon(remoteDoses);
+      else if (rsha) need = !!stamp;                // remote unchanged since last sync; push only local changes
+      else need = !!stamp && local.length > 0;      // no file yet
+      if (need) {
+        SY.shas[path] = await putWithRetry(path, () => monthFile(key), sha, msg, async () => {
+          const g = await ghGetFile(path);
+          if (g) { const r = mergeRecs(doses, g.data.doses || []); if (r.changed) { doses = r.list; saveDoses(); pulled = true; } }
+          return g && g.sha;
+        });
+      } else if (sha) SY.shas[path] = sha;
+      if (SY.dirty[path] === stamp) delete SY.dirty[path];
+    }
+    GH.msgs.splice(0, taken);
+    SY.lastSync = Date.now();
+    GH.error = ''; GH.online = true;
+    if (manual) playSynced();
+  } catch (e) {
+    GH.online = !e.net;
+    GH.error = e.net ? '' : (e.message || 'GitHub error');
+  } finally {
+    saveSync();
+    GH.syncing = false;
+    renderStatus();
+    if (pulled) dataChanged();
+    if (GH.again) { GH.again = false; scheduleSync(800); }
+  }
+}
+
+function parseRepo(s) {
+  s = String(s || '').trim().replace(/\.git$/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/^\/+|\/+$/g, '');
+  const m = s.match(/^([\w.-]+)\/([\w.-]+)$/);
+  return m ? { owner: m[1], repo: m[2] } : null;
+}
+async function ghLink() {
+  const msg = $('gh-msg');
+  msg.classList.remove('ok');
+  const token = $('gh-token').value.trim();
+  const rp = parseRepo($('gh-repo').value);
+  const root = $('gh-root').value.trim().replace(/^\/+|\/+$/g, '');
+  if (!token) { msg.textContent = 'Paste an access key first'; return; }
+  if (!rp) { msg.textContent = 'Enter the repository as owner/name'; return; }
+  msg.textContent = 'Checking…';
+  $('gh-link-btn').disabled = true;
+  try {
+    const info = await ghApi('GET', `/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}`, null, token);
+    gh = { token, owner: info.owner.login, repo: info.name, branch: $('gh-branch').value.trim() || info.default_branch || 'main', root };
+    store(K.gh, gh);
+    // upload everything on this device, and pull everything already in the repository
+    SY = { shas: {}, dirty: {}, lastSync: 0 };
+    const stamp = Date.now();
+    new Set(doses.map(d => monthKey(d.takenAt))).forEach(k => { SY.dirty[monthPath(k)] = stamp; });
+    if (meds.length) SY.dirty[medsPath()] = stamp;
+    saveSync();
+    GH.msgs = ['Medication log from Med Tracker'];
+    msg.textContent = '';
+    ['gh-token', 'gh-repo', 'gh-branch', 'gh-root'].forEach(id => { $(id).value = ''; });
+    playLogged();
+    renderSettings();
+    await ghSync();
+    if (GH.error) { msg.textContent = GH.error; }
+    else { msg.textContent = `Linked ${gh.owner}/${gh.repo}`; msg.classList.add('ok'); }
+  } catch (e) {
+    msg.textContent = e.net ? "You're offline — connect to the internet to link" : e.status === 404 ? 'Repository not found — check the name, and that the key can access it' : e.message;
+  } finally {
+    $('gh-link-btn').disabled = false;
+  }
+}
+function ghUnlink() {
+  const waiting = Object.keys(SY.dirty).length;
+  if (!confirm(`Unlink ${gh.owner}/${gh.repo}?${waiting ? ` ${waiting} change${waiting === 1 ? '' : 's'} haven't reached GitHub yet.` : ''} Your history stays in the repository and on this device.`)) return;
+  gh = null;
+  try { localStorage.removeItem(K.gh); } catch (e) {}
+  SY = { shas: {}, dirty: {}, lastSync: 0 };
+  saveSync();
+  GH.error = ''; GH.msgs = [];
+  $('gh-msg').textContent = '';
+  playRemove();
+  renderSettings();
+  renderStatus();
+}
+let ghRepoListT = null;
+function ghLoadRepoList() {
+  clearTimeout(ghRepoListT);
+  ghRepoListT = setTimeout(async () => {
+    const token = $('gh-token').value.trim();
+    if (!token) return;
+    try {
+      const list = await ghApi('GET', '/user/repos?per_page=100&sort=updated', null, token);
+      $('gh-repo-list').innerHTML = list.map(r => `<option value="${esc(r.full_name)}">`).join('');
+    } catch (e) {}
+  }, 500);
+}
+function renderGhSettings() {
+  const linked = ghReady();
+  $('gh-linked').classList.toggle('hidden', !linked);
+  $('gh-form').classList.toggle('hidden', linked);
+  if (linked) {
+    $('gh-repo-name').textContent = `${gh.owner}/${gh.repo}`;
+    $('gh-repo-info').textContent = `branch ${gh.branch}${gh.root ? ' · folder ' + gh.root : ''}`;
+  }
+}
+$('gh-link-btn').addEventListener('click', ghLink);
+$('gh-unlink-btn').addEventListener('click', ghUnlink);
+$('gh-sync-btn').addEventListener('click', () => ghSync(true));
+$('gh-token').addEventListener('input', ghLoadRepoList);
+
+function renderStatus() {
+  const el = $('sync-status');
+  const waiting = Object.keys(SY.dirty).length;
+  let t, cls = '';
+  if (!ghReady()) t = 'saved on this device · link GitHub in settings';
+  else if (GH.syncing) { t = 'saving to GitHub…'; cls = 'dirty'; }
+  else if (!GH.online) { t = `offline${waiting ? ` · ${waiting} waiting` : ''}`; cls = 'dirty'; }
+  else if (GH.error) { t = 'GitHub error · tap for details'; cls = 'error'; }
+  else if (waiting) { t = 'waiting to save…'; cls = 'dirty'; }
+  else t = SY.lastSync ? `saved to GitHub ${fmtTime(SY.lastSync)}` : 'linked to GitHub';
+  el.textContent = t;
+  el.className = 'info-line status-line ' + cls;
+  el.title = GH.error || '';
+}
+$('sync-status').addEventListener('click', () => { if (GH.error) alert(GH.error); });
+
+// ══════════════════════════════════════════════════════
+//  RE-RENDER AFTER ANY DATA CHANGE
+// ══════════════════════════════════════════════════════
+function dataChanged() {
+  activeSig = '';
+  if (curTab === 'now') updateActive(Date.now());
+  if (curTab === 'dose') renderSaved();
+  if (curTab === 'history') renderHistory();
+  if (curTab === 'settings') renderSettings();
+}
+
+// Keep the browser's storage in step if the app is open in two tabs.
+window.addEventListener('storage', e => {
+  if (e.key === K.doses) { doses = load(K.doses, []); dataChanged(); }
+  if (e.key === K.meds) { meds = load(K.meds, []); dataChanged(); }
+});
+
+// ══════════════════════════════════════════════════════
+//  START
+// ══════════════════════════════════════════════════════
+applyFormatLabels();
+buildClock();
+applyClockStyle();
+setTakenPM(false);
+clearForm();
+renderStatus();
+switchTab('now');
+checkAlerts(Date.now());
+
+let lastSecond = 0;
+function tick() {
+  const now = Date.now();
+  renderClock(now);
+  const sec = Math.floor(now / 1000);
+  if (sec !== lastSecond) {
+    lastSecond = sec;
+    checkAlerts(now);
+    if (curTab === 'now') updateActive(now);
+    if (curTab === 'dose' && !$('taken-now').checked && sec % 5 === 0) updateTakenHint();
+    if (sec % 30 === 0) renderStatus();
+  }
+}
+setInterval(tick, 100);
+
+if (ghReady()) ghSync();
+setInterval(() => { if (ghReady() && document.visibilityState === 'visible') ghSync(); }, 120000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { checkAlerts(Date.now()); if (ghReady()) ghSync(); }
+  else if (Object.keys(SY.dirty).length && ghReady()) ghSync();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# Med Tracker
+
+A medication timing tracker with the look and sounds of the **Decimal Clock** app. Log a dose and the app shows where you are on its curve right now: **coming up**, **peak**, or **coming down**. It's for medications whose effects play out over hours, such as dextroamphetamine or alprazolam.
+
+It's a single `index.html` with no build step and no server. It runs in Safari, Chrome, or Firefox, and you can add it to an iPhone or iPad Home Screen.
+
+> Med Tracker is a personal log, not medical advice. The curve is drawn from the timings you enter, not from your body.
+
+## Tabs
+
+| Tab | What it does |
+| --- | --- |
+| **Now** | A clock (Segment, Digital or Analog) and one card for each active dose. Each card shows its phase, a countdown to the next phase, and a graph. The graph shows the come-up (yellow), the peak (red) and the come-down (blue), with a **NOW** marker at the current time. |
+| **Dose** | Enter the name, dose and an optional note. Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
+| **History** | Every dose, grouped by day. Each day has a chart of what was active through the day, colored by medication. **Again** refills the Dose tab with that dose. **×** removes it. |
+| **Settings** | Time format (Decimal, 12 hour or 24 hour), phase alerts and their sound, button sounds, the GitHub repository, and a JSON backup. |
+
+### Saved medications
+
+Saved medications appear at the top of the Dose tab. Tap one to fill in the form, or tap **×** to remove it from the list. Each active dose card on the Now tab also has a **Saved** switch, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
+
+### Time formats
+
+In **Decimal** a day has 10 hours of 100 minutes of 100 seconds, so 5:00 is midday. Durations follow the same format. One decimal hour is 2 h 24 min, and one decimal minute is 86.4 seconds. If you switch the time format while filling in a dose, the values convert automatically.
+
+### Sounds and alerts
+
+Every button makes the same mechanical click as the Decimal Clock. The phase alerts use its four alarm sounds: **Chime**, **Bell**, **Pulse** and **Digital**. Alerts fire when a dose reaches its peak, when the come-down starts, and when it has worn off. Some sounds are new but in the same style: a rising chime when you log a dose, a two-step blip for the save switch, a falling tone when you remove something, and a soft bell after **Sync Now**.
+
+Alerts only play while the app is open. Phase changes that happened while it was closed are skipped, so you don't get a burst of late alerts.
+
+## Storing your log on GitHub
+
+Setup works as in MD Notes: you give the app a fine-grained access key for **one private repository you own**. The key is stored only on your device. The app talks directly to `api.github.com`, with no server in between.
+
+1. On github.com, create a **private** repository, for example `my-meds`.
+2. Open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+3. Under **Repository access**, choose **Only select repositories** and pick that repository.
+4. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
+5. In Med Tracker, open **Settings → GitHub Repository**. Paste the key, enter `owner/repository` (the list suggests your repositories), and tap **Link Repository**.
+
+Anything already logged on the device is uploaded, and anything already in the repository is downloaded.
+
+### Files in the repository
+
+```
+medications.json        your saved medications
+doses/2026-12.json      every dose taken in December 2026 (one file per month)
+```
+
+Both are plain, readable JSON. Times are Unix milliseconds, and the timings are in milliseconds. Each record has an `id` and an `updated` time, so several devices can log to the same repository. When two devices disagree about a record, the newest edit wins. A removed dose stays in the file as a short `"deleted": true` entry, so the removal reaches every device.
+
+### When it saves
+
+Changes are saved a few seconds after you make them. The app also pulls changes when it opens, when you come back to it, and every two minutes while it's open. The line at the bottom of the page shows one of these states: `saved to GitHub …`, `waiting to save…`, `saving to GitHub…`, `offline · N waiting`, or `GitHub error`. Tap it to see the error. Without a repository, everything is kept on the device only.
+
+## Hosting
+
+Turn on **GitHub Pages** for this repository: **Settings → Pages → Deploy from a branch**, then pick the branch and the `/ (root)` folder. Open the page in Safari, then use **Share → Add to Home Screen**. The Home Screen icon is `icon.png`.
+
+Keep your log in a **separate private repository**. A repository that hosts a page on GitHub Pages is usually public.
