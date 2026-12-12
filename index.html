@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Med Tracker">
-<title>Med Tracker</title>
+<meta name="apple-mobile-web-app-title" content="Decimal Rx">
+<title>Decimal Rx</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
 
@@ -119,7 +119,7 @@ body::before {
 /* ── TABS ── */
 .tab-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 0.35rem;
   width: 100%;
   max-width: 360px;
@@ -151,7 +151,57 @@ body::before {
 #tab-now.selected      { background: var(--red);   border-color: var(--red);   color: #fff; }
 #tab-dose.selected     { background: var(--yellow);border-color: var(--yellow);color: var(--ink); }
 #tab-history.selected  { background: var(--blue);  border-color: var(--blue);  color: #fff; }
-#tab-settings.selected { background: var(--ink);   border-color: var(--ink);   color: #fff; }
+
+/* ── SETTINGS GEAR (top right) ── */
+.gear-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 1.1rem);
+  right: calc(env(safe-area-inset-right, 0px) + 1.1rem);
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--bg2);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s;
+}
+.gear-btn svg { width: 24px; height: 24px; fill: var(--ink); transition: transform 0.35s ease; }
+.gear-btn:active { background: var(--bg3); }
+.gear-btn.selected { background: var(--ink); }
+.gear-btn.selected svg { fill: #fff; transform: rotate(60deg); }
+
+/* ── FIRST LAUNCH: link a repository before anything else ── */
+body.gated .tab-row,
+body.gated .panel:not(#gate-panel),
+body.gated #tab-settings,
+body.gated #sync-status { display: none !important; }
+body:not(.gated) #gate-panel { display: none !important; }
+.gate-intro { font-size: 0.7rem; font-weight: 500; line-height: 1.55; margin-bottom: 1rem; }
+.gate-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.4rem;
+}
+.gate-step {
+  border: 2px solid var(--border);
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+.gate-step b { display: block; font-size: 1.1rem; font-weight: 800; letter-spacing: 0; margin-bottom: 0.15rem; }
+.gate-step:nth-child(1) b { color: var(--red); }
+.gate-step:nth-child(2) b { color: var(--ochre); }
+.gate-step:nth-child(3) b { color: var(--blue); }
 
 /* ── PANELS ── */
 .panel {
@@ -1009,8 +1059,12 @@ body::before {
 </head>
 <body>
 
+<button class="gear-btn" id="tab-settings" type="button" onclick="switchTab(curTab === 'settings' ? lastTab : 'settings')" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.14 12.94a7.5 7.5 0 0 0 .05-.94 7.5 7.5 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.62l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.36 7.36 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.62l2.03 1.58a7.5 7.5 0 0 0-.05.94c0 .32.02.64.05.94l-2.03 1.58a.49.49 0 0 0-.12.62l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.36 7.36 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.62l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+</button>
+
 <div class="header">
-  <div class="label-top">Med Tracker</div>
+  <div class="label-top">Decimal Rx</div>
   <div class="label-sub">dose timing in decimal time</div>
 </div>
 
@@ -1018,7 +1072,52 @@ body::before {
   <button class="tab-btn selected" id="tab-now" onclick="switchTab('now')">Now</button>
   <button class="tab-btn" id="tab-dose" onclick="switchTab('dose')">Dose</button>
   <button class="tab-btn" id="tab-history" onclick="switchTab('history')">History</button>
-  <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">Settings</button>
+</div>
+
+<!-- ══ FIRST LAUNCH: LINK A REPOSITORY ══ -->
+<div class="panel" id="gate-panel">
+  <div class="card">
+    <div class="alarm-title">Link Your Repository</div>
+    <div class="gate-intro">Decimal Rx keeps your medication log in a <b>private GitHub repository you own</b>, so your history is safe and you can look back on it from any device. Link one to get started.</div>
+    <div class="gate-steps" style="margin-bottom:1.1rem">
+      <div class="gate-step"><b>1</b>Create a private repository</div>
+      <div class="gate-step"><b>2</b>Make an access key</div>
+      <div class="gate-step"><b>3</b>Paste both below</div>
+    </div>
+    <div id="gh-form">
+      <label class="text-field">
+        <span class="time-field-label">Access key</span>
+        <input id="gh-token" class="small" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <label class="text-field">
+        <span class="time-field-label">Repository</span>
+        <input id="gh-repo" class="small" list="gh-repo-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="owner/repository">
+      </label>
+      <datalist id="gh-repo-list"></datalist>
+      <label class="text-field">
+        <span class="time-field-label">Branch</span>
+        <input id="gh-branch" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="default branch">
+      </label>
+      <label class="text-field">
+        <span class="time-field-label">Folder in repository</span>
+        <input id="gh-root" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="whole repository">
+      </label>
+      <div class="btn-row" style="margin-top:0.3rem"><button class="btn btn-primary btn-sm" id="gh-link-btn" type="button">Link Repository</button></div>
+    </div>
+    <div class="form-msg" id="gh-msg" style="margin-top:0.7rem"></div>
+    <details class="gh-help" open>
+      <summary>How to create an access key</summary>
+      <ol>
+        <li>On github.com, create a <b>private</b> repository for your log (e.g. <code>my-meds</code>).</li>
+        <li>Open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and tap <b>Generate new token</b>.</li>
+        <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick your log repository.</li>
+        <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>.</li>
+        <li>Generate it, copy the key (it starts with <code>github_pat_</code>) and paste it above.</li>
+      </ol>
+      <p>The key is stored only on this device and can only reach the repository you chose. Revoke it on GitHub at any time. Your log is kept as <code>medications.json</code> and one <code>doses/YYYY-MM.json</code> file per month.</p>
+    </details>
+  </div>
+  <div class="info-line">your key stays on this device · no server in between</div>
 </div>
 
 <!-- ══ NOW PANEL ══ -->
@@ -1198,11 +1297,6 @@ body::before {
 
 <!-- ══ HISTORY PANEL ══ -->
 <div class="panel hidden" id="history-panel">
-  <div class="card banner hidden" id="history-banner">
-    <div class="alarm-title" style="margin:0;color:var(--blue)">Saved on this device only</div>
-    <div class="banner-text">Link a GitHub repository to keep your medication history safe, and to see it on every device you use.</div>
-    <div class="btn-row"><button class="btn btn-info btn-sm" onclick="switchTab('settings');setTimeout(()=>document.getElementById('gh-card').scrollIntoView({behavior:'smooth'}),60)">Link GitHub</button></div>
-  </div>
   <div id="history-list" style="display:flex;flex-direction:column;gap:1.1rem"></div>
   <div class="card empty-card hidden" id="history-empty">
     <div class="empty-title">No history yet</div>
@@ -1248,46 +1342,16 @@ body::before {
 
   <div class="card" id="gh-card">
     <div class="alarm-title">GitHub Repository</div>
-    <div id="gh-linked" class="hidden">
+    <div id="gh-linked">
       <div class="gh-repo" id="gh-repo-name"></div>
       <div class="info-line" id="gh-repo-info" style="text-align:left;margin-bottom:0.9rem"></div>
       <div class="btn-row">
         <button class="btn btn-blue btn-sm" id="gh-sync-btn" type="button">Sync Now</button>
         <button class="btn btn-danger btn-sm" id="gh-unlink-btn" type="button">Unlink</button>
       </div>
+      <div class="info-line" style="margin-top:0.8rem">unlinking takes you back to the start screen to link another repository
+      </div>
     </div>
-    <div id="gh-form">
-      <label class="text-field">
-        <span class="time-field-label">Access key</span>
-        <input id="gh-token" class="small" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
-      </label>
-      <label class="text-field">
-        <span class="time-field-label">Repository</span>
-        <input id="gh-repo" class="small" list="gh-repo-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="owner/repository">
-      </label>
-      <datalist id="gh-repo-list"></datalist>
-      <label class="text-field">
-        <span class="time-field-label">Branch</span>
-        <input id="gh-branch" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="default branch">
-      </label>
-      <label class="text-field">
-        <span class="time-field-label">Folder in repository</span>
-        <input id="gh-root" class="small" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="whole repository">
-      </label>
-      <div class="btn-row" style="margin-top:0.3rem"><button class="btn btn-primary btn-sm" id="gh-link-btn" type="button">Link Repository</button></div>
-    </div>
-    <div class="form-msg" id="gh-msg" style="margin-top:0.7rem"></div>
-    <details class="gh-help">
-      <summary>How to create an access key</summary>
-      <ol>
-        <li>On github.com, create a <b>private</b> repository for your log (e.g. <code>my-meds</code>).</li>
-        <li>Open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> and tap <b>Generate new token</b>.</li>
-        <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick your log repository.</li>
-        <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>.</li>
-        <li>Generate it, copy the key (it starts with <code>github_pat_</code>) and paste it above.</li>
-      </ol>
-      <p>The key is stored only on this device and can only reach the repository you chose. Revoke it on GitHub at any time. Your log is kept as <code>medications.json</code> and one <code>doses/YYYY-MM.json</code> file per month.</p>
-    </details>
   </div>
 
   <div class="card">
@@ -1296,7 +1360,7 @@ body::before {
     <div class="info-line" id="data-stats" style="margin-top:0.7rem"></div>
   </div>
 
-  <div class="info-line">med tracker v2.2 · not medical advice</div>
+  <div class="info-line">decimal rx v2.2 · not medical advice</div>
 </div>
 
 <div class="info-line status-line" id="sync-status"></div>
@@ -1667,7 +1731,7 @@ function requestNotifyPermission() {
 function fireLocalNotification(title, body) {
   try {
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, { body, tag: 'med-tracker-' + Date.now() });
+      new Notification(title, { body, tag: 'decimal-rx-' + Date.now() });
     }
   } catch (e) {}
 }
@@ -1675,11 +1739,13 @@ function fireLocalNotification(title, body) {
 // ══════════════════════════════════════════════════════
 //  TABS
 // ══════════════════════════════════════════════════════
-let curTab = 'now';
+let curTab = 'now', lastTab = 'now';
 function switchTab(tab) {
+  if (tab !== 'settings') lastTab = tab;
   curTab = tab;
   ['now', 'dose', 'history', 'settings'].forEach(t => {
     $('tab-' + t).classList.toggle('selected', t === tab);
+    if (t === 'settings') $('tab-' + t).setAttribute('aria-pressed', String(t === tab));
     $(t + '-panel').classList.toggle('hidden', t !== tab);
   });
   if (tab === 'now') { activeSig = ''; updateActive(Date.now()); }
@@ -2423,7 +2489,6 @@ let historyDays = 14;
 function showMoreHistory() { historyDays += 14; renderHistory(); }
 function dayKey(ms) { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 function renderHistory() {
-  $('history-banner').classList.toggle('hidden', ghReady());
   const all = liveDoses().sort((a, b) => b.takenAt - a.takenAt);
   const byDay = new Map();
   all.forEach(d => { const k = dayKey(d.takenAt); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(d); });
@@ -2529,7 +2594,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify({ app: 'dec_med_tracker', exported: new Date().toISOString(), medications: liveMeds(), doses: liveDoses().sort((a, b) => a.takenAt - b.takenAt) }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `med-tracker-${dayKey(Date.now())}.json`;
+  a.download = `decimal-rx-${dayKey(Date.now())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -2744,14 +2809,20 @@ async function ghLink() {
     new Set(doses.map(d => monthKey(d.takenAt))).forEach(k => { SY.dirty[monthPath(k)] = stamp; });
     if (meds.length) SY.dirty[medsPath()] = stamp;
     saveSync();
-    GH.msgs = ['Medication log from Med Tracker'];
-    msg.textContent = '';
-    ['gh-token', 'gh-repo', 'gh-branch', 'gh-root'].forEach(id => { $(id).value = ''; });
-    playLogged();
-    renderSettings();
+    GH.msgs = ['Medication log from Decimal Rx'];
+    msg.textContent = 'Loading your log…';
     await ghSync();
-    if (GH.error) { msg.textContent = GH.error; }
-    else { msg.textContent = `Linked ${gh.owner}/${gh.repo}`; msg.classList.add('ok'); }
+    if (GH.error || !GH.online) {
+      msg.textContent = GH.error || "You're offline — connect to the internet to link";
+      gh = null;
+      try { localStorage.removeItem(K.gh); } catch (e) {}
+      SY = { shas: {}, dirty: {}, lastSync: 0 }; saveSync();
+      GH.error = ''; GH.online = true;
+      return;
+    }
+    playLogged();
+    applyGate();
+    switchTab('now');
   } catch (e) {
     msg.textContent = e.net ? "You're offline — connect to the internet to link" : e.status === 404 ? 'Repository not found — check the name, and that the key can access it' : e.message;
   } finally {
@@ -2768,8 +2839,15 @@ function ghUnlink() {
   GH.error = ''; GH.msgs = [];
   $('gh-msg').textContent = '';
   playRemove();
-  renderSettings();
+  ['gh-token', 'gh-repo', 'gh-branch', 'gh-root'].forEach(id => { $(id).value = ''; });
+  applyGate();
   renderStatus();
+}
+// Until a repository is linked, the launch screen is all there is.
+function applyGate() {
+  const gated = !ghReady();
+  document.body.classList.toggle('gated', gated);
+  if (gated) window.scrollTo(0, 0);
 }
 let ghRepoListT = null;
 function ghLoadRepoList() {
@@ -2785,8 +2863,6 @@ function ghLoadRepoList() {
 }
 function renderGhSettings() {
   const linked = ghReady();
-  $('gh-linked').classList.toggle('hidden', !linked);
-  $('gh-form').classList.toggle('hidden', linked);
   if (linked) {
     $('gh-repo-name').textContent = `${gh.owner}/${gh.repo}`;
     $('gh-repo-info').textContent = `branch ${gh.branch}${gh.root ? ' · folder ' + gh.root : ''}`;
@@ -2842,6 +2918,7 @@ setTakenPM(false);
 clearForm();
 renderStatus();
 switchTab('now');
+applyGate();
 checkAlerts(Date.now());
 
 let lastSecond = 0;

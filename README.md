@@ -1,19 +1,25 @@
-# Med Tracker · v2.2
+# Decimal Rx · v2.2
 
 A medication timing tracker with the look and sounds of the **Decimal Clock** app. Log a dose and the app shows where you are on its curve right now: **coming up**, **peak**, or **coming down**. It's for medications whose effects play out over hours, such as dextroamphetamine or alprazolam.
 
 It's a single `index.html` with no build step and no server. It runs in Safari, Chrome, or Firefox, and you can add it to an iPhone or iPad Home Screen.
 
-> Med Tracker is a personal log, not medical advice. The curve is drawn from the timings you enter, not from your body.
+> Decimal Rx is a personal log, not medical advice. The curve is drawn from the timings you enter, not from your body.
+
+## First launch
+
+The first time you open Decimal Rx, you see only one screen: **Link Your Repository**. The app keeps your log in a private GitHub repository you own, so you link one before anything else (see [Storing your log on GitHub](#storing-your-log-on-github)). Once it's linked, the app opens on the **Now** tab and stays linked on that device.
 
 ## Tabs
+
+There are three tabs, plus a **gear** button in the top-right corner for Settings. Tap the gear again to go back to the tab you were on.
 
 | Tab | What it does |
 | --- | --- |
 | **Now** | A clock (Segment, Digital or Analog) and one card for each active dose. Each card shows its phase, a countdown to the next phase, and a graph. The graph shows the come-up (yellow), the peak (red) and the come-down (blue), with a **NOW** marker at the current time. |
 | **Dose** | Enter the name, dose and an optional note. Choose an **icon** and the **route of administration** (see below). Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
 | **History** | Every dose, grouped by day, each with its icon. Each day has a chart of what was active through the day, colored by medication. **Again** refills the Dose tab with that dose. **×** removes it. |
-| **Settings** | Time format (Decimal, 12 hour or 24 hour), phase alerts and their sound, button sounds, the GitHub repository, and a JSON backup. |
+| **Settings** (gear) | Time format (Decimal, 12 hour or 24 hour), phase alerts and their sound, button sounds, the GitHub repository, and a JSON backup. |
 
 ### Icons
 
@@ -52,9 +58,11 @@ Setup works as in MD Notes: you give the app a fine-grained access key for **one
 2. Open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 3. Under **Repository access**, choose **Only select repositories** and pick that repository.
 4. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
-5. In Med Tracker, open **Settings → GitHub Repository**. Paste the key, enter `owner/repository` (the list suggests your repositories), and tap **Link Repository**.
+5. On Decimal Rx's first screen, paste the key, enter `owner/repository` (the list suggests your repositories), and tap **Link Repository**.
 
-Anything already logged on the device is uploaded, and anything already in the repository is downloaded.
+Anything already in the repository is downloaded, so your full history appears on a new device straight away. If the key can't read or write the repository, the app says why and stays on the first screen.
+
+**Settings → GitHub Repository** shows the linked repository, with **Sync Now** and **Unlink**. Unlinking takes you back to the first screen so you can link another repository. Your history stays in the old repository.
 
 ### Files in the repository
 
@@ -67,7 +75,7 @@ Both are plain, readable JSON. Times are Unix milliseconds, and the timings are 
 
 ### When it saves
 
-Changes are saved a few seconds after you make them. The app also pulls changes when it opens, when you come back to it, and every two minutes while it's open. The line at the bottom of the page shows one of these states: `saved to GitHub …`, `waiting to save…`, `saving to GitHub…`, `offline · N waiting`, or `GitHub error`. Tap it to see the error. Without a repository, everything is kept on the device only.
+Changes are saved a few seconds after you make them. The app also pulls changes when it opens, when you come back to it, and every two minutes while it's open. The line at the bottom of the page shows one of these states: `saved to GitHub …`, `waiting to save…`, `saving to GitHub…`, `offline · N waiting`, or `GitHub error`. Tap it to see the error.
 
 ## Hosting
 
