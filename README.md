@@ -1,14 +1,14 @@
-# Decimal Rx · v2.2
+# Med Tracker · v2.2
 
 A medication timing tracker with the look and sounds of the **Decimal Clock** app. Log a dose and the app shows where you are on its curve right now: **coming up**, **peak**, or **coming down**. It's for medications whose effects play out over hours, such as dextroamphetamine or alprazolam.
 
 It's a single `index.html` with no build step and no server. It runs in Safari, Chrome, or Firefox, and you can add it to an iPhone or iPad Home Screen.
 
-> Decimal Rx is a personal log, not medical advice. The curve is drawn from the timings you enter, not from your body.
+> Med Tracker is a personal log, not medical advice. The curve is drawn from the timings you enter, not from your body.
 
 ## First launch
 
-The first time you open Decimal Rx, you see only one screen: **Link Your Repository**. The app keeps your log in a private GitHub repository you own, so you link one before anything else (see [Storing your log on GitHub](#storing-your-log-on-github)). Once it's linked, the app opens on the **Now** tab and stays linked on that device.
+The first time you open Med Tracker, you see only one screen: **Link Your Repository**. The app keeps your log in a private GitHub repository you own, so you link one before anything else (see [Storing your log on GitHub](#storing-your-log-on-github)). Once it's linked, the app opens on the **Now** tab and stays linked on that device.
 
 ## Tabs
 
@@ -62,9 +62,9 @@ Setup works as in MD Notes: you give the app a fine-grained access key for **one
 2. Open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 3. Under **Repository access**, choose **Only select repositories** and pick that repository.
 4. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
-5. On Decimal Rx's first screen, paste the key, enter `owner/repository` (the list suggests your repositories), and tap **Link Repository**.
+5. On Med Tracker's first screen, paste the key, enter `owner/repository` (the list suggests your repositories), and tap **Link Repository**.
 
-Anything already in the repository is downloaded, so your full history appears on a new device straight away. If the key can't read or write the repository, the app says why and stays on the first screen.
+The repository can be brand new and empty: the first save sets it up. Anything already in the repository is downloaded, so your full history appears on a new device straight away. If something's wrong, the app explains what and how to fix it, and stays on the first screen. For example, the key might only allow reading, might not include the repository, or the branch name might be wrong. You can paste the repository as `owner/name` or as a github.com link.
 
 **Settings → GitHub Repository** shows the linked repository, with **Sync Now** and **Unlink**. Unlinking takes you back to the first screen so you can link another repository. Your history stays in the old repository.
 

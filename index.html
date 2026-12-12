@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Decimal Rx">
-<title>Decimal Rx</title>
+<meta name="apple-mobile-web-app-title" content="Med Tracker">
+<title>Med Tracker</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
 
@@ -1086,7 +1086,7 @@ body:not(.gated) #gate-panel { display: none !important; }
 </button>
 
 <div class="header">
-  <div class="label-top">Decimal Rx</div>
+  <div class="label-top">Med Tracker</div>
   <div class="label-sub">dose timing in decimal time</div>
 </div>
 
@@ -1100,7 +1100,7 @@ body:not(.gated) #gate-panel { display: none !important; }
 <div class="panel" id="gate-panel">
   <div class="card">
     <div class="alarm-title">Link Your Repository</div>
-    <div class="gate-intro">Decimal Rx keeps your medication log in a <b>private GitHub repository you own</b>, so your history is safe and you can look back on it from any device. Link one to get started.</div>
+    <div class="gate-intro">Med Tracker keeps your medication log in a <b>private GitHub repository you own</b>, so your history is safe and you can look back on it from any device. Link one to get started.</div>
     <div class="gate-steps" style="margin-bottom:1.1rem">
       <div class="gate-step"><b>1</b>Create a private repository</div>
       <div class="gate-step"><b>2</b>Make an access key</div>
@@ -1377,6 +1377,7 @@ body:not(.gated) #gate-panel { display: none !important; }
     <div id="gh-linked">
       <div class="gh-repo" id="gh-repo-name"></div>
       <div class="info-line" id="gh-repo-info" style="text-align:left;margin-bottom:0.9rem"></div>
+      <div class="form-msg" id="gh-err" style="text-align:left;text-transform:none;letter-spacing:0.02em;font-weight:600;line-height:1.45;margin-bottom:0.9rem"></div>
       <div class="btn-row">
         <button class="btn btn-blue btn-sm" id="gh-sync-btn" type="button">Sync Now</button>
         <button class="btn btn-danger btn-sm" id="gh-unlink-btn" type="button">Unlink</button>
@@ -1392,7 +1393,7 @@ body:not(.gated) #gate-panel { display: none !important; }
     <div class="info-line" id="data-stats" style="margin-top:0.7rem"></div>
   </div>
 
-  <div class="info-line">decimal rx v2.2 · not medical advice</div>
+  <div class="info-line">med tracker v2.2 · not medical advice</div>
 </div>
 
 <div class="info-line status-line" id="sync-status"></div>
@@ -1763,7 +1764,7 @@ function requestNotifyPermission() {
 function fireLocalNotification(title, body) {
   try {
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, { body, tag: 'decimal-rx-' + Date.now() });
+      new Notification(title, { body, tag: 'med-tracker-' + Date.now() });
     }
   } catch (e) {}
 }
@@ -2638,7 +2639,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify({ app: 'dec_med_tracker', exported: new Date().toISOString(), medications: liveMeds(), doses: liveDoses().sort((a, b) => a.takenAt - b.takenAt) }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `decimal-rx-${dayKey(Date.now())}.json`;
+  a.download = `med-tracker-${dayKey(Date.now())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -2667,7 +2668,7 @@ const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 const b64ToBytes = b => Uint8Array.from(atob(String(b).replace(/\s/g, '')), c => c.charCodeAt(0));
 function bytesToB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 
-class GhError extends Error { constructor(m, status, net) { super(m); this.status = status; this.net = net; } }
+class GhError extends Error { constructor(m, status, net, raw) { super(m); this.status = status; this.net = net; this.raw = raw || m; } }
 async function ghApi(method, path, body, token) {
   let r;
   try {
@@ -2676,16 +2677,22 @@ async function ghApi(method, path, body, token) {
       ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch (e) { throw new GhError("You're offline", 0, true); }
   if (!r.ok) {
-    let msg = ''; try { msg = (await r.json()).message || ''; } catch (_) {}
-    if (r.status === 401) msg = 'GitHub rejected the access key (it may have expired)';
-    else if (r.status === 403 && /not accessible|permission/i.test(msg)) msg = "The access key isn't allowed to change this repository — give it Contents: Read and write";
-    throw new GhError(msg || ('GitHub error ' + r.status), r.status, false);
+    let raw = ''; try { raw = (await r.json()).message || ''; } catch (_) {}
+    const code = ` (GitHub error ${r.status}${raw ? ': ' + raw : ''})`;
+    let msg = raw;
+    if (r.status === 401) msg = "GitHub didn't accept the access key. It may have expired, or not been copied in full" + code;
+    else if (r.status === 403 && /rate limit/i.test(raw)) msg = "GitHub's hourly request limit was reached. Try again in a few minutes" + code;
+    else if (r.status === 403 && /saml|sso|organization/i.test(raw)) msg = 'The organization that owns this repository has to approve the access key first' + code;
+    else if (r.status === 403 && method !== 'GET') msg = 'The access key can read this repository but not save to it. On GitHub, edit the key, set Repository permissions → Contents to “Read and write”, and tap Update at the bottom of the page' + code;
+    else if (r.status === 403) msg = "The access key doesn't include this repository. On GitHub, edit the key and add this repository under Repository access" + code;
+    else if (raw) msg = raw + code.replace(': ' + raw, '');
+    throw new GhError(msg || ('GitHub error ' + r.status), r.status, false, raw);
   }
   return r.status === 204 ? null : r.json();
 }
 async function ghGetFile(path) {
   try {
-    const f = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}`);
+    const f = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}&t=${Date.now()}`);
     if (Array.isArray(f)) throw new GhError(`${path} is a folder in the repository`, 0, false);
     let content = f.content;
     if (!content && f.size > 0) content = (await ghApi('GET', `${repoPath()}/git/blobs/${f.sha}`)).content;   // files over 1 MB
@@ -2697,7 +2704,7 @@ async function ghGetFile(path) {
 }
 async function ghListDir(path) {
   try {
-    const l = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}`);
+    const l = await ghApi('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(gh.branch)}&t=${Date.now()}`);
     return Array.isArray(l) ? l : [];
   } catch (e) { if (e.status === 404) return []; throw e; }
 }
@@ -2708,7 +2715,7 @@ async function ghPutFile(path, obj, sha, message) {
     return (await ghApi('PUT', `${repoPath()}/contents/${encPath(path)}`, body)).content.sha;
   } catch (e) {
     // an empty repository has no branch yet: the first file creates it
-    if (!sha && (e.status === 404 || e.status === 422) && /branch/i.test(e.message)) {
+    if (!sha && (e.status === 404 || e.status === 422) && /branch/i.test(e.raw)) {
       delete body.branch;
       return (await ghApi('PUT', `${repoPath()}/contents/${encPath(path)}`, body)).content.sha;
     }
@@ -2716,14 +2723,39 @@ async function ghPutFile(path, obj, sha, message) {
   }
 }
 async function putWithRetry(path, build, sha, msg, refetch) {
-  try { return await ghPutFile(path, build(), sha, msg); }
-  catch (e) {
-    if (e.status === 409 || (e.status === 422 && /sha|match/i.test(e.message))) {
-      const s = await refetch();            // changed elsewhere meanwhile: merge, then try once more
-      return await ghPutFile(path, build(), s, msg);
+  for (let attempt = 0; ; attempt++) {
+    try { return await ghPutFile(path, build(), sha, msg); }
+    catch (e) {
+      const clash = e.status === 409 || (e.status === 422 && /sha|match/i.test(e.raw));
+      if (!clash || attempt >= 2) throw e;
+      await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+      sha = await refetch();                // changed elsewhere meanwhile: merge, then try again
     }
-    throw e;
   }
+}
+// Before the first sync: make sure the branch exists. A brand-new, empty repository has
+// no branch at all until its first file is saved, and GitHub refuses writes that name a
+// branch it doesn't have yet. As in mdnotes, the first file is created without naming
+// one, which makes the repository's default branch.
+async function ghEnsureBranch() {
+  if (GH.branchOk) return;
+  try {
+    await ghApi('GET', `${repoPath()}/git/ref/heads/${encPath(gh.branch)}?t=${Date.now()}`);
+  } catch (e) {
+    if (e.status === 409) {
+      const path = medsPath();
+      const r = await ghApi('PUT', `${repoPath()}/contents/${encPath(path)}`, {
+        message: 'Med Tracker: set up repository',
+        content: bytesToB64(new TextEncoder().encode(JSON.stringify(medsFile(), null, 2) + '\n'))
+      });
+      SY.shas[path] = r.content.sha;
+      const info = await ghApi('GET', repoPath());
+      if (info.default_branch && info.default_branch !== gh.branch) { gh.branch = info.default_branch; store(K.gh, gh); }
+    } else if (e.status === 404) {
+      throw new GhError(`There's no branch called “${gh.branch}” in ${gh.owner}/${gh.repo}, or the access key has no Contents permission. Leave Branch empty to use the repository's main branch`, 404, false, e.raw);
+    } else throw e;
+  }
+  GH.branchOk = true;
 }
 function mergeRecs(local, remote) {
   const m = new Map(local.map(r => [r.id, r]));
@@ -2764,6 +2796,7 @@ async function ghSync(manual) {
   const msg = taken ? GH.msgs.slice(0, 5).join('; ') + (taken > 5 ? ` (+${taken - 5} more)` : '') : 'Update medication log';
   let pulled = false;
   try {
+    await ghEnsureBranch();
     // ── saved medications ──
     {
       const path = medsPath(), stamp = SY.dirty[path];
@@ -2829,7 +2862,13 @@ async function ghSync(manual) {
 }
 
 function parseRepo(s) {
-  s = String(s || '').trim().replace(/\.git$/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/^\/+|\/+$/g, '');
+  s = String(s || '').trim()
+    .replace(/^git@github\.com:/i, '')
+    .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '')
+    .replace(/[?#].*$/, '')
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/^([^/]+\/[^/]+)\/.*$/, '$1')
+    .replace(/\.git$/i, '');
   const m = s.match(/^([\w.-]+)\/([\w.-]+)$/);
   return m ? { owner: m[1], repo: m[2] } : null;
 }
@@ -2845,6 +2884,7 @@ async function ghLink() {
   $('gh-link-btn').disabled = true;
   try {
     const info = await ghApi('GET', `/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}`, null, token);
+    GH.branchOk = false;
     gh = { token, owner: info.owner.login, repo: info.name, branch: $('gh-branch').value.trim() || info.default_branch || 'main', root };
     store(K.gh, gh);
     // upload everything on this device, and pull everything already in the repository
@@ -2853,7 +2893,7 @@ async function ghLink() {
     new Set(doses.map(d => monthKey(d.takenAt))).forEach(k => { SY.dirty[monthPath(k)] = stamp; });
     if (meds.length) SY.dirty[medsPath()] = stamp;
     saveSync();
-    GH.msgs = ['Medication log from Decimal Rx'];
+    GH.msgs = ['Medication log from Med Tracker'];
     msg.textContent = 'Loading your log…';
     await ghSync();
     if (GH.error || !GH.online) {
@@ -2877,6 +2917,7 @@ function ghUnlink() {
   const waiting = Object.keys(SY.dirty).length;
   if (!confirm(`Unlink ${gh.owner}/${gh.repo}?${waiting ? ` ${waiting} change${waiting === 1 ? '' : 's'} haven't reached GitHub yet.` : ''} Your history stays in the repository and on this device.`)) return;
   gh = null;
+  GH.branchOk = false;
   try { localStorage.removeItem(K.gh); } catch (e) {}
   SY = { shas: {}, dirty: {}, lastSync: 0 };
   saveSync();
@@ -2930,6 +2971,7 @@ function renderStatus() {
   el.textContent = t;
   el.className = 'info-line status-line ' + cls;
   el.title = GH.error || '';
+  $('gh-err').textContent = ghReady() && GH.error ? GH.error : '';
 }
 $('sync-status').addEventListener('click', () => { if (GH.error) alert(GH.error); });
 
