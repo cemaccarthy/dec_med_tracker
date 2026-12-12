@@ -42,7 +42,7 @@ The choices are Oral, Sublingual, Buccal, Intranasal, Inhaled, Transdermal, Rect
 
 ### Saved medications
 
-Saved medications appear at the top of the Dose tab. Tap one to fill in the form, including its icon and route, or tap **×** to remove it from the list. Each active dose card on the Now tab also has a **Saved** switch next to **Remove**, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
+Saved medications appear at the top of the Dose tab. A saved medication keeps its name, timings, icon, route and release profile, but **not the dose amount**, so you enter a fresh dose each time. Tap one to fill in the form; the cursor goes straight to **Dose**. Tap **×** to remove it from the list. (**Again** in History is different: it repeats that exact dose.) Each active dose card on the Now tab also has a **Saved** switch next to **Remove**, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
 
 ### Time formats
 
@@ -71,7 +71,7 @@ Anything already in the repository is downloaded, so your full history appears o
 ### Files in the repository
 
 ```
-medications.json        your saved medications
+medications.json        your saved medications (no dose amounts)
 doses/2026-12.json      every dose taken in December 2026 (one file per month)
 ```
 

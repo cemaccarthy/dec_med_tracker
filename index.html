@@ -2475,9 +2475,9 @@ function medSummary(m) { return `${m.route ? m.route + ' · ' : ''}up ${fmtDur(m
 function upsertMed(src, quiet) {
   const name = src.name.trim();
   const existing = findSavedByName(name);
-  const rec = { id: existing ? existing.id : uid(), name, dose: src.dose || '', up: src.up, peak: src.peak, fade: src.fade, route: src.route || '', release: src.release || '', icon: normIcon(src.icon), updated: Date.now() };
+  const rec = { id: existing ? existing.id : uid(), name, up: src.up, peak: src.peak, fade: src.fade, route: src.route || '', release: src.release || '', icon: normIcon(src.icon), updated: Date.now() };
   if (existing) {
-    if (existing.dose === rec.dose && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade && (existing.route || '') === rec.route && (existing.release || '') === rec.release && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(rec.icon)) return existing;
+    if (!('dose' in existing) && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade && (existing.route || '') === rec.route && (existing.release || '') === rec.release && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(rec.icon)) return existing;
     meds[meds.indexOf(existing)] = rec;
   } else meds.push(rec);
   saveMeds();
@@ -2502,7 +2502,7 @@ function renderSaved() {
       <button class="saved-pick" type="button" data-pick="${m.id}">
         ${iconHTML(m.icon, 30)}
         <span class="saved-text">
-          <span class="saved-name">${esc(m.name)}${m.dose ? ` <small style="font-weight:600;opacity:.55">${esc(m.dose)}</small>` : ''}${relTag(m.release)}</span>
+          <span class="saved-name">${esc(m.name)}${relTag(m.release)}</span>
           <span class="saved-sum">${esc(medSummary(m))}</span>
         </span>
       </button>
@@ -2510,7 +2510,9 @@ function renderSaved() {
     </div>`).join('');
   $('saved-list').querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
     const m = meds.find(x => x.id === b.dataset.pick);
-    if (m) fillForm(m, true);
+    if (!m) return;
+    fillForm({ ...m, dose: '' }, true);   // a saved medication never carries a dose: enter this time's
+    $('med-dose').focus();
   }));
   $('saved-list').querySelectorAll('[data-unsave]').forEach(b => b.addEventListener('click', () => {
     const m = meds.find(x => x.id === b.dataset.unsave);
