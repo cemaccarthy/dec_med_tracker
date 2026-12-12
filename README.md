@@ -1,4 +1,4 @@
-# Med Tracker
+# Med Tracker · v2.2
 
 A medication timing tracker with the look and sounds of the **Decimal Clock** app. Log a dose and the app shows where you are on its curve right now: **coming up**, **peak**, or **coming down**. It's for medications whose effects play out over hours, such as dextroamphetamine or alprazolam.
 
@@ -11,13 +11,28 @@ It's a single `index.html` with no build step and no server. It runs in Safari, 
 | Tab | What it does |
 | --- | --- |
 | **Now** | A clock (Segment, Digital or Analog) and one card for each active dose. Each card shows its phase, a countdown to the next phase, and a graph. The graph shows the come-up (yellow), the peak (red) and the come-down (blue), with a **NOW** marker at the current time. |
-| **Dose** | Enter the name, dose and an optional note. Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
-| **History** | Every dose, grouped by day. Each day has a chart of what was active through the day, colored by medication. **Again** refills the Dose tab with that dose. **×** removes it. |
+| **Dose** | Enter the name, dose and an optional note. Choose an **icon** and the **route of administration** (see below). Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
+| **History** | Every dose, grouped by day, each with its icon. Each day has a chart of what was active through the day, colored by medication. **Again** refills the Dose tab with that dose. **×** removes it. |
 | **Settings** | Time format (Decimal, 12 hour or 24 hour), phase alerts and their sound, button sounds, the GitHub repository, and a JSON backup. |
+
+### Icons
+
+Each medication gets an icon, shown on the Now cards, in the saved list, in History and on the alert screen. There are 15 shapes:
+
+- **Tablets:** round, scored, oval, caplet, triangle, diamond, square, pentagon, hexagon, octagon, heart and shield
+- **Capsule:** each half has its own colour (**First half** and **Second half**)
+- **Softgel**
+- **Nasal spray bottle**
+
+Pick from 15 colours, or tap the rainbow square to choose any colour. Picking the nasal spray switches the route to **Intranasal**. Going back to a pill from the spray switches it back to **Oral**.
+
+### Route of administration
+
+The choices are Oral, Sublingual, Buccal, Intranasal, Inhaled, Transdermal, Rectal, Intramuscular, Intravenous, Subcutaneous and Topical. Choose **Other** to type in any other route. The route shows on the Now card, in History and in the saved list.
 
 ### Saved medications
 
-Saved medications appear at the top of the Dose tab. Tap one to fill in the form, or tap **×** to remove it from the list. Each active dose card on the Now tab also has a **Saved** switch, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
+Saved medications appear at the top of the Dose tab. Tap one to fill in the form, including its icon and route, or tap **×** to remove it from the list. Each active dose card on the Now tab also has a **Saved** switch next to **Remove**, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
 
 ### Time formats
 
@@ -48,7 +63,7 @@ medications.json        your saved medications
 doses/2026-12.json      every dose taken in December 2026 (one file per month)
 ```
 
-Both are plain, readable JSON. Times are Unix milliseconds, and the timings are in milliseconds. Each record has an `id` and an `updated` time, so several devices can log to the same repository. When two devices disagree about a record, the newest edit wins. A removed dose stays in the file as a short `"deleted": true` entry, so the removal reaches every device.
+Both are plain, readable JSON. Times are Unix milliseconds, and the timings are in milliseconds. Each record also has a `route` and an `icon` (`shape`, plus `c1` and `c2` colours; `c2` is the capsule's second half). Each record has an `id` and an `updated` time, so several devices can log to the same repository. When two devices disagree about a record, the newest edit wins. A removed dose stays in the file as a short `"deleted": true` entry, so the removal reaches every device.
 
 ### When it saves
 
