@@ -804,6 +804,28 @@ body:not(.gated) #gate-panel { display: none !important; }
 .form-msg:empty { display: none; }
 .form-msg.ok { color: var(--blue); }
 
+/* ── RELEASE PROFILE ── */
+.release-wrap { margin: 0.2rem 0 0.9rem; }
+.switch.yellow .slider { border-color: var(--ink); }
+.switch.yellow .slider::before { background-color: var(--ink); }
+.switch.yellow input:checked + .slider { background-color: var(--yellow); border-color: var(--ink); }
+.switch.yellow input:checked + .slider::before { background-color: var(--ink); }
+.rel-tag {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  padding: 0.22rem 0.32rem 0.2rem;
+  border: 2px solid var(--ink);
+  margin-left: 0.3rem;
+  position: relative;
+  top: -0.08rem;
+}
+.rel-tag.ir { background: var(--yellow); color: var(--ink); }
+.rel-tag.er { background: var(--blue); border-color: var(--blue); color: #fff; }
+
 /* ── MEDICATION ICONS & ROUTE ── */
 .med-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
 .med-icon svg { display: block; }
@@ -1186,6 +1208,16 @@ body:not(.gated) #gate-panel { display: none !important; }
       <span class="time-field-label">Dose</span>
       <input type="text" id="med-dose" class="small" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 10 mg">
     </label>
+    <div class="release-wrap">
+      <div class="convert-toggle-row">
+        <span class="convert-seg-text">Instant release<span class="toggle-sub">IR · works quickly, wears off sooner</span></span>
+        <label class="switch yellow"><input type="checkbox" id="rel-ir"><span class="slider"></span></label>
+      </div>
+      <div class="convert-toggle-row">
+        <span class="convert-seg-text">Extended release<span class="toggle-sub">ER / XR · released slowly over hours</span></span>
+        <label class="switch"><input type="checkbox" id="rel-er"><span class="slider"></span></label>
+      </div>
+    </div>
     <label class="text-field">
       <span class="time-field-label">Note (optional)</span>
       <input type="text" id="med-note" class="small" maxlength="200" autocomplete="off" placeholder="anything worth remembering">
@@ -1975,7 +2007,7 @@ function buildActiveCards(list) {
         <div class="dose-id">
           ${iconHTML(d.icon, 42)}
           <div>
-            <div class="dose-name">${esc(d.name)}</div>
+            <div class="dose-name">${esc(d.name)}${relTag(d.release)}</div>
             <div class="dose-meta" data-f="meta"></div>
           </div>
         </div>
@@ -2086,7 +2118,7 @@ function showNextAlert() {
   $('alarm-msg').textContent = t.msg;
   $('alarm-msg').className = 'alarm-msg ' + t.cls;
   $('alarm-icon').innerHTML = medIconSVG(a.d.icon, 72);
-  const sub = [a.d.name, a.d.dose].filter(Boolean).join(' · ') + ' · ' + fmtTime(Date.now());
+  const sub = [a.d.name, a.d.dose, a.d.release].filter(Boolean).join(' · ') + ' · ' + fmtTime(Date.now());
   $('alarm-sub').textContent = sub;
   $('alarm-overlay').classList.add('active');
   fireLocalNotification(`${a.d.name} — ${t.title}`, sub);
@@ -2238,6 +2270,7 @@ function fillForm(src, keepTaken) {
   formIcon = normIcon(src.icon);
   renderAppearance();
   writeRoute(src.route);
+  writeRelease(src.release);
   const saved = findSavedByName(src.name);
   selectedMedId = saved ? saved.id : null;
   $('save-med').checked = !!saved;
@@ -2252,6 +2285,7 @@ function clearForm(withSound) {
   formIcon = { ...DEFAULT_ICON };
   renderAppearance();
   writeRoute('Oral');
+  writeRelease('');
   $('taken-now').checked = true; $('taken-fields').classList.add('hidden');
   $('save-med').checked = false;
   selectedMedId = null;
@@ -2269,7 +2303,7 @@ function startTracking() {
   const d = {
     id: uid(), name, dose: $('med-dose').value.trim(), takenAt,
     up: v.up, peak: v.peak, fade: v.fade,
-    route: readRoute(), icon: normIcon(formIcon),
+    route: readRoute(), release: readRelease(), icon: normIcon(formIcon),
     note: $('med-note').value.trim(), updated: Date.now()
   };
   doses.push(d);
@@ -2295,7 +2329,7 @@ function startTracking() {
 const SHAPES = [
   ['round', 'Round tablet'], ['scored', 'Scored tablet'], ['oval', 'Oval tablet'], ['caplet', 'Caplet'], ['capsule', 'Capsule'],
   ['softgel', 'Softgel'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['square', 'Square'], ['pentagon', 'Pentagon'],
-  ['hexagon', 'Hexagon'], ['octagon', 'Octagon'], ['heart', 'Heart'], ['shield', 'Shield'], ['spray', 'Nasal spray']
+  ['hexagon', 'Hexagon'], ['octagon', 'Octagon'], ['rectangle', 'Rectangle'], ['shield', 'Shield'], ['spray', 'Nasal spray']
 ];
 const PALETTE = ['#FFFFFF', '#F2EBD9', '#FFD100', '#F28C28', '#F5B7A0', '#F48FB1', '#D7263D', '#7B4FA0',
                  '#8EC5F0', '#1B4F9C', '#A8DDC4', '#3E9B5F', '#8B5A2B', '#9A9A9A', '#1A1A1A'];
@@ -2303,6 +2337,7 @@ const DEFAULT_ICON = { shape: 'round', c1: '#FFFFFF', c2: '#D7263D' };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 function normIcon(ic) {
   ic = ic || {};
+  if (ic.shape === 'heart') ic = { ...ic, shape: 'rectangle' };   // heart was replaced by rectangle
   return {
     shape: SHAPES.some(s => s[0] === ic.shape) ? ic.shape : DEFAULT_ICON.shape,
     c1: HEX.test(ic.c1 || '') ? ic.c1 : DEFAULT_ICON.c1,
@@ -2343,8 +2378,8 @@ function medIconSVG(icon, size) {
       g = `<polygon points="${polyPts(6, 15, 0)}" fill="${c1}" ${st}/>` + shine('M10.5 17 L13.5 12'); break;
     case 'octagon':
       g = `<polygon points="${polyPts(8, 15, 22.5)}" fill="${c1}" ${st}/>` + shine('M10.6 16.2 L13.6 11.6'); break;
-    case 'heart':
-      g = `<path d="M20 33 C6.5 24.5 4 16 9.5 10.8 C14 6.8 18.5 9 20 13 C21.5 9 26 6.8 30.5 10.8 C36 16 33.5 24.5 20 33 Z" fill="${c1}" ${st}/>` + shine('M9.8 16.5 Q10.5 12 14 11.4'); break;
+    case 'rectangle':
+      g = `<rect x="4.5" y="11.5" width="31" height="17" rx="3.5" fill="${c1}" ${st}/>` + shine('M8.5 19 V16.5 Q8.5 15.5 9.5 15.5 H15'); break;
     case 'shield':
       g = `<path d="M20 5.5 L32.5 10 V19.5 C32.5 26.5 27.5 31.5 20 34.5 C12.5 31.5 7.5 26.5 7.5 19.5 V10 Z" fill="${c1}" ${st}/>` + shine('M11.5 19 V12.8 L16 11.2'); break;
     case 'spray':
@@ -2402,6 +2437,13 @@ function renderAppearance() {
   });
 }
 
+// ── Release profile: instant (IR) or extended (ER); at most one, or neither ──
+function readRelease() { return $('rel-ir').checked ? 'IR' : $('rel-er').checked ? 'ER' : ''; }
+function writeRelease(r) { $('rel-ir').checked = r === 'IR'; $('rel-er').checked = r === 'ER'; }
+const relTag = r => r === 'IR' || r === 'ER' ? `<span class="rel-tag ${r.toLowerCase()}" title="${r === 'IR' ? 'Instant release' : 'Extended release'}">${r}</span>` : '';
+$('rel-ir').addEventListener('change', () => { if ($('rel-ir').checked) $('rel-er').checked = false; playButtonClickSound(); });
+$('rel-er').addEventListener('change', () => { if ($('rel-er').checked) $('rel-ir').checked = false; playButtonClickSound(); });
+
 // ── Route of administration ──
 const ROUTES = ['Oral', 'Sublingual', 'Buccal', 'Intranasal', 'Inhaled', 'Transdermal', 'Rectal', 'Intramuscular', 'Intravenous', 'Subcutaneous', 'Topical', 'Other'];
 let formRoute = 'Oral';
@@ -2433,9 +2475,9 @@ function medSummary(m) { return `${m.route ? m.route + ' · ' : ''}up ${fmtDur(m
 function upsertMed(src, quiet) {
   const name = src.name.trim();
   const existing = findSavedByName(name);
-  const rec = { id: existing ? existing.id : uid(), name, dose: src.dose || '', up: src.up, peak: src.peak, fade: src.fade, route: src.route || '', icon: normIcon(src.icon), updated: Date.now() };
+  const rec = { id: existing ? existing.id : uid(), name, dose: src.dose || '', up: src.up, peak: src.peak, fade: src.fade, route: src.route || '', release: src.release || '', icon: normIcon(src.icon), updated: Date.now() };
   if (existing) {
-    if (existing.dose === rec.dose && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade && (existing.route || '') === rec.route && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(rec.icon)) return existing;
+    if (existing.dose === rec.dose && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade && (existing.route || '') === rec.route && (existing.release || '') === rec.release && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(rec.icon)) return existing;
     meds[meds.indexOf(existing)] = rec;
   } else meds.push(rec);
   saveMeds();
@@ -2460,7 +2502,7 @@ function renderSaved() {
       <button class="saved-pick" type="button" data-pick="${m.id}">
         ${iconHTML(m.icon, 30)}
         <span class="saved-text">
-          <span class="saved-name">${esc(m.name)}${m.dose ? ` <small style="font-weight:600;opacity:.55">${esc(m.dose)}</small>` : ''}</span>
+          <span class="saved-name">${esc(m.name)}${m.dose ? ` <small style="font-weight:600;opacity:.55">${esc(m.dose)}</small>` : ''}${relTag(m.release)}</span>
           <span class="saved-sum">${esc(medSummary(m))}</span>
         </span>
       </button>
@@ -2525,7 +2567,7 @@ function renderHistory() {
                 <span class="hist-time">${esc(fmtTime(d.takenAt))}</span>
               </span>
               <span class="hist-main">
-                <span class="hist-name">${esc(d.name)}${d.dose ? ` <small>${esc(d.dose)}</small>` : ''}</span>
+                <span class="hist-name">${esc(d.name)}${d.dose ? ` <small>${esc(d.dose)}</small>` : ''}${relTag(d.release)}</span>
                 <span class="hist-sub">${d.route ? esc(d.route) + ' · ' : ''}peak ${esc(fmtTime(d.takenAt + d.up))}–${esc(fmtTime(d.takenAt + d.up + d.peak))} · ends ${esc(fmtTime(d.takenAt + total(d)))}${now < d.takenAt + total(d) ? ' · active' : ''}</span>
                 ${d.note ? `<span class="hist-note">${esc(d.note)}</span>` : ''}
               </span>

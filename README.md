@@ -17,7 +17,7 @@ There are three tabs, plus a **gear** button in the top-right corner for Setting
 | Tab | What it does |
 | --- | --- |
 | **Now** | A clock (Segment, Digital or Analog) and one card for each active dose. Each card shows its phase, a countdown to the next phase, and a graph. The graph shows the come-up (yellow), the peak (red) and the come-down (blue), with a **NOW** marker at the current time. |
-| **Dose** | Enter the name, dose and an optional note. Choose an **icon** and the **route of administration** (see below). Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
+| **Dose** | Enter the name, dose and an optional note, and optionally mark it **Instant release** or **Extended release**. Choose an **icon** and the **route of administration** (see below). Then enter the three timings: **time till peak**, **how long the peak lasts**, and **how long it fades after the peak**. A preview graph updates as you type. Leave **Taken just now** on, or turn it off to enter an earlier time. A time later than now counts as yesterday. Turn on **Save this medication** to keep its name and timing for next time. |
 | **History** | Every dose, grouped by day, each with its icon. Each day has a chart of what was active through the day, colored by medication. **Again** refills the Dose tab with that dose. **×** removes it. |
 | **Settings** (gear) | Time format (Decimal, 12 hour or 24 hour), phase alerts and their sound, button sounds, the GitHub repository, and a JSON backup. |
 
@@ -25,12 +25,16 @@ There are three tabs, plus a **gear** button in the top-right corner for Setting
 
 Each medication gets an icon, shown on the Now cards, in the saved list, in History and on the alert screen. There are 15 shapes:
 
-- **Tablets:** round, scored, oval, caplet, triangle, diamond, square, pentagon, hexagon, octagon, heart and shield
+- **Tablets:** round, scored, oval, caplet, triangle, diamond, square, rectangle, pentagon, hexagon, octagon and shield
 - **Capsule:** each half has its own colour (**First half** and **Second half**)
 - **Softgel**
 - **Nasal spray bottle**
 
 Pick from 15 colours, or tap the rainbow square to choose any colour. Picking the nasal spray switches the route to **Intranasal**. Going back to a pill from the spray switches it back to **Oral**.
+
+### Release profile
+
+There are two switches under **Dose**: **Instant release** and, below it, **Extended release**. You can only turn on one at a time: turning on Extended release turns Instant release off, and the other way round. With one turned on, a small **IR** (yellow) or **ER** (blue) tag appears next to the medication's name. It shows on the Now card, in History, in the saved list and on the alert screen. With neither on, nothing about the release profile is shown.
 
 ### Route of administration
 
@@ -71,7 +75,7 @@ medications.json        your saved medications
 doses/2026-12.json      every dose taken in December 2026 (one file per month)
 ```
 
-Both are plain, readable JSON. Times are Unix milliseconds, and the timings are in milliseconds. Each record also has a `route` and an `icon` (`shape`, plus `c1` and `c2` colours; `c2` is the capsule's second half). Each record has an `id` and an `updated` time, so several devices can log to the same repository. When two devices disagree about a record, the newest edit wins. A removed dose stays in the file as a short `"deleted": true` entry, so the removal reaches every device.
+Both are plain, readable JSON. Times are Unix milliseconds, and the timings are in milliseconds. Each record also has a `route`, a `release` (`"IR"`, `"ER"` or empty) and an `icon` (`shape`, plus `c1` and `c2` colours; `c2` is the capsule's second half). Each record has an `id` and an `updated` time, so several devices can log to the same repository. When two devices disagree about a record, the newest edit wins. A removed dose stays in the file as a short `"deleted": true` entry, so the removal reaches every device.
 
 ### When it saves
 
