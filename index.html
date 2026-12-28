@@ -1077,9 +1077,73 @@ body:not(.gated) #gate-panel { display: none !important; }
   border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
 }
+
+/* ── REPLACE CONFIRMATION ── */
+.confirm-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(26,26,26,0.38);
+  z-index: 90;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.confirm-overlay.active { display: flex; }
+.confirm-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 1.2rem;
+  text-align: center;
+}
+.confirm-med {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.confirm-route {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(26,26,26,0.5);
+  margin-top: 0.4rem;
+}
+.confirm-text {
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: rgba(26,26,26,0.7);
+  margin: 0.8rem 0 1.1rem;
+}
+
+/* ── VERSION (top left) ── */
+.version-tag {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 1.1rem);
+  left: calc(env(safe-area-inset-left, 0px) + 1.1rem);
+  z-index: 5;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 0.4rem 0.55rem;
+}
 </style>
 </head>
 <body>
+
+<div class="version-tag">v.2.0</div>
 
 <button class="gear-btn" id="tab-settings" type="button" onclick="switchTab(curTab === 'settings' ? lastTab : 'settings')" aria-label="Settings" title="Settings">
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.14 12.94a7.5 7.5 0 0 0 .05-.94 7.5 7.5 0 0 0-.05-.94l2.03-1.58a.49.49 0 0 0 .12-.62l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54a7.36 7.36 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.62l2.03 1.58a7.5 7.5 0 0 0-.05.94c0 .32.02.64.05.94l-2.03 1.58a.49.49 0 0 0-.12.62l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54a7.36 7.36 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.62l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
@@ -1393,7 +1457,7 @@ body:not(.gated) #gate-panel { display: none !important; }
     <div class="info-line" id="data-stats" style="margin-top:0.7rem"></div>
   </div>
 
-  <div class="info-line">med tracker v2.2 · not medical advice</div>
+  <div class="info-line">med tracker v.2.0 · not medical advice</div>
 </div>
 
 <div class="info-line status-line" id="sync-status"></div>
@@ -1404,6 +1468,20 @@ body:not(.gated) #gate-panel { display: none !important; }
   <div class="alarm-msg" id="alarm-msg">▲ Peak Reached ▲</div>
   <div class="alarm-sub" id="alarm-sub"></div>
   <button class="alarm-dismiss" onclick="dismissAlert()">Dismiss</button>
+</div>
+
+<!-- ══ REPLACE CONFIRMATION ══ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-card">
+    <div class="alarm-title">Already Saved</div>
+    <div class="confirm-med" id="confirm-med"></div>
+    <div class="confirm-route" id="confirm-route"></div>
+    <div class="confirm-text">This exact medication — same name, release profile and route — is already saved. Saving will replace the previous entry.</div>
+    <div class="btn-row">
+      <button class="btn btn-sm" id="confirm-cancel" type="button">Cancel</button>
+      <button class="btn btn-danger-light btn-sm" id="confirm-replace" type="button">Replace</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1751,6 +1829,29 @@ function playSynced() {
     tone(ctx, 'sine', 1760, 1760, t + 0.1, 0.7, 0.1);
   } catch (e) {}
 }
+// Replace prompt: two soft bell partials, lower and closer together than
+// Synced — a quiet "attention" when the replace menu opens.
+function playPrompt() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    tone(ctx, 'sine', 990, 990, t, 0.4, 0.1);
+    tone(ctx, 'sine', 1320, 1320, t + 0.09, 0.45, 0.08);
+  } catch (e) {}
+}
+// Replace confirmed: a quick up-down-up "swap" figure (a short Chime).
+function playReplace() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    tone(ctx, 'sine', 880, 880, t, 0.14, 0.15);
+    tone(ctx, 'sine', 659.25, 659.25, t + 0.08, 0.14, 0.13);
+    tone(ctx, 'sine', 1046.5, 1046.5, t + 0.16, 0.35, 0.15);
+  } catch (e) {}
+}
+// Cancel: a soft falling two-note sine, gentler than the save-toggle blip.
+function playCancel() {
+  try { const ctx = getAudioCtx(), t = ctx.currentTime;
+    tone(ctx, 'sine', 660, 660, t, 0.12, 0.1);
+    tone(ctx, 'sine', 440, 440, t + 0.1, 0.22, 0.1);
+  } catch (e) {}
+}
 
 // ══════════════════════════════════════════════════════
 //  NOTIFICATIONS / STORAGE PERMISSIONS (best effort)
@@ -1996,9 +2097,13 @@ let activeSig = '';
 function activeDoses(now) {
   return liveDoses().filter(d => now >= d.takenAt - 60000 && now < d.takenAt + total(d)).sort((a, b) => a.takenAt - b.takenAt);
 }
-function findSavedByName(name) {
-  const n = String(name || '').trim().toLowerCase();
-  return liveMeds().find(m => m.name.trim().toLowerCase() === n);
+// A saved medication is identified by name + release profile + route, so
+// IR and ER (or two routes) of the same drug can be saved side by side.
+const medKey = (name, release, route) =>
+  String(name || '').trim().toLowerCase() + '|' + String(release || '').trim().toUpperCase() + '|' + String(route || '').trim().toLowerCase();
+function findSavedMatch(name, release, route) {
+  const k = medKey(name, release, route);
+  return liveMeds().find(m => medKey(m.name, m.release, m.route) === k);
 }
 function buildActiveCards(list) {
   const box = $('active-list');
@@ -2025,22 +2130,26 @@ function buildActiveCards(list) {
       </div>
       <div class="info-line" data-f="foot"></div>
       <div class="btn-row">
-        <label class="convert-toggle-row save-row"><span class="convert-seg-text">Saved</span><span class="switch red"><input type="checkbox" data-save="${d.id}"${findSavedByName(d.name) ? ' checked' : ''}><span class="slider"></span></span></label>
+        <label class="convert-toggle-row save-row"><span class="convert-seg-text">Saved</span><span class="switch red"><input type="checkbox" data-save="${d.id}"${findSavedMatch(d.name, d.release, d.route) ? ' checked' : ''}><span class="slider"></span></span></label>
         <button class="btn btn-danger-light btn-sm no-click" data-remove="${d.id}">Remove</button>
       </div>
     </div>`).join('');
-  box.querySelectorAll('[data-save]').forEach(inp => inp.addEventListener('change', () => {
+  box.querySelectorAll('[data-save]').forEach(inp => inp.addEventListener('change', async () => {
     const d = doses.find(x => x.id === inp.dataset.save);
     if (!d) return;
-    if (inp.checked) upsertMed(d);
-    else { const m = findSavedByName(d.name); if (m) removeMed(m.id, true); }
+    if (inp.checked) {
+      if (!(await confirmReplaceIfNeeded(d))) { inp.checked = false; return; }
+      upsertMed(d);
+    } else {
+      const m = findSavedMatch(d.name, d.release, d.route); if (m) removeMed(m.id, true);
+    }
     playSaveToggle(inp.checked);
   }));
   box.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeDose(b.dataset.remove)));
 }
 function updateActive(now) {
   const list = activeDoses(now);
-  const sig = list.map(d => d.id + ':' + d.updated).join('|') + '|' + S.timeFormat + '|' + liveMeds().length;
+  const sig = list.map(d => d.id + ':' + d.updated).join('|') + '|' + S.timeFormat + '|' + liveMeds().map(m => m.id + ':' + m.updated).join(',');
   if (sig !== activeSig) { activeSig = sig; buildActiveCards(list); }
   $('active-empty').classList.toggle('hidden', list.length > 0);
   $('active-title').classList.toggle('hidden', list.length === 0);
@@ -2244,11 +2353,19 @@ function renderPreview() {
 ['tk-h', 'tk-m'].forEach(id => $(id).addEventListener('input', () => { updateTakenHint(); renderPreview(); }));
 $('med-name').addEventListener('input', () => {
   formMsg('');
-  const m = findSavedByName($('med-name').value);
+  const m = findSavedMatch($('med-name').value, readRelease(), readRoute());
   $('save-med').checked = !!m || $('save-med').checked && !selectedMedId;
-  if (!m) selectedMedId = null;
+  selectedMedId = m ? m.id : null;
   renderSavedSelection();
 });
+// Release/route changes keep the Save switch as the user set it: switching
+// IR → ER on a saved medication is how a second formulation gets saved.
+function refreshSavedMatch() {
+  const m = findSavedMatch($('med-name').value, readRelease(), readRoute());
+  selectedMedId = m ? m.id : null;
+  if (m) $('save-med').checked = true;
+  renderSavedSelection();
+}
 $('taken-now').addEventListener('change', () => {
   const now = $('taken-now').checked;
   $('taken-fields').classList.toggle('hidden', now);
@@ -2272,7 +2389,7 @@ function fillForm(src, keepTaken) {
   renderAppearance();
   writeRoute(src.route);
   writeRelease(src.release);
-  const saved = findSavedByName(src.name);
+  const saved = findSavedMatch(src.name, src.release, src.route);
   selectedMedId = saved ? saved.id : null;
   $('save-med').checked = !!saved;
   if (!keepTaken) { $('taken-now').checked = true; $('taken-fields').classList.add('hidden'); }
@@ -2295,7 +2412,7 @@ function clearForm(withSound) {
   renderPreview();
 }
 
-function startTracking() {
+async function startTracking() {
   const name = $('med-name').value.trim().replace(/\s+/g, ' ');
   if (!name) { formMsg('Enter the medication name'); playButtonClickSound(); $('med-name').focus(); return; }
   const v = formDurs();
@@ -2307,6 +2424,10 @@ function startTracking() {
     route: readRoute(), release: readRelease(), icon: normIcon(formIcon),
     note: $('med-note').value.trim(), updated: Date.now()
   };
+  if ($('save-med').checked && !(await confirmReplaceIfNeeded(d))) {
+    formMsg('Cancelled — nothing was logged or saved');
+    return;
+  }
   doses.push(d);
   saveDoses();
   markDirty(monthPath(monthKey(takenAt)), `Log ${name}${d.dose ? ' ' + d.dose : ''}`);
@@ -2442,8 +2563,9 @@ function renderAppearance() {
 function readRelease() { return $('rel-ir').checked ? 'IR' : $('rel-er').checked ? 'ER' : ''; }
 function writeRelease(r) { $('rel-ir').checked = r === 'IR'; $('rel-er').checked = r === 'ER'; }
 const relTag = r => r === 'IR' || r === 'ER' ? `<span class="rel-tag ${r.toLowerCase()}" title="${r === 'IR' ? 'Instant release' : 'Extended release'}">${r}</span>` : '';
-$('rel-ir').addEventListener('change', () => { if ($('rel-ir').checked) $('rel-er').checked = false; playButtonClickSound(); });
-$('rel-er').addEventListener('change', () => { if ($('rel-er').checked) $('rel-ir').checked = false; playButtonClickSound(); });
+$('rel-ir').addEventListener('change', () => { if ($('rel-ir').checked) $('rel-er').checked = false; playButtonClickSound(); refreshSavedMatch(); });
+$('rel-er').addEventListener('change', () => { if ($('rel-er').checked) $('rel-ir').checked = false; playButtonClickSound(); refreshSavedMatch(); });
+$('route-other').addEventListener('input', refreshSavedMatch);
 
 // ── Route of administration ──
 const ROUTES = ['Oral', 'Sublingual', 'Buccal', 'Intranasal', 'Inhaled', 'Transdermal', 'Rectal', 'Intramuscular', 'Intravenous', 'Subcutaneous', 'Topical', 'Other'];
@@ -2460,6 +2582,7 @@ function setRoute(r, otherText) {
   $('route-grid').querySelectorAll('[data-route]').forEach(b => b.classList.toggle('selected', b.dataset.route === r));
   $('route-other-wrap').classList.toggle('hidden', r !== 'Other');
   if (otherText != null) $('route-other').value = otherText;
+  refreshSavedMatch();
 }
 function readRoute() { return formRoute === 'Other' ? ($('route-other').value.trim() || 'Other') : formRoute; }
 function writeRoute(route) {
@@ -2473,12 +2596,15 @@ function writeRoute(route) {
 //  SAVED MEDICATIONS
 // ══════════════════════════════════════════════════════
 function medSummary(m) { return `${m.route ? m.route + ' · ' : ''}up ${fmtDur(m.up)} · peak ${fmtDur(m.peak)} · fade ${fmtDur(m.fade)}`; }
+function sameMedRecord(existing, src) {
+  return !('dose' in existing) && existing.up === src.up && existing.peak === src.peak && existing.fade === src.fade && (existing.route || '') === (src.route || '') && (existing.release || '') === (src.release || '') && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(normIcon(src.icon));
+}
 function upsertMed(src, quiet) {
   const name = src.name.trim();
-  const existing = findSavedByName(name);
+  const existing = findSavedMatch(name, src.release, src.route);
   const rec = { id: existing ? existing.id : uid(), name, up: src.up, peak: src.peak, fade: src.fade, route: src.route || '', release: src.release || '', icon: normIcon(src.icon), updated: Date.now() };
   if (existing) {
-    if (!('dose' in existing) && existing.up === rec.up && existing.peak === rec.peak && existing.fade === rec.fade && (existing.route || '') === rec.route && (existing.release || '') === rec.release && JSON.stringify(normIcon(existing.icon)) === JSON.stringify(rec.icon)) return existing;
+    if (sameMedRecord(existing, rec)) return existing;
     meds[meds.indexOf(existing)] = rec;
   } else meds.push(rec);
   saveMeds();
@@ -2495,8 +2621,40 @@ function removeMed(id, quiet) {
   if (selectedMedId === id) { selectedMedId = null; $('save-med').checked = false; }
   if (!quiet) dataChanged();
 }
+
+// Saving an exact duplicate (same name, release profile and route) replaces
+// the previous entry, so ask first. A different formulation or route is a
+// new save and needs no confirmation.
+let confirmResolve = null;
+function askReplaceMed(existing) {
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    $('confirm-med').innerHTML = `${iconHTML(existing.icon, 30)}<span>${esc(existing.name)}${relTag(existing.release)}</span>`;
+    $('confirm-route').textContent = existing.route || '';
+    $('confirm-route').classList.toggle('hidden', !existing.route);
+    $('confirm-overlay').classList.add('active');
+    playPrompt();
+  });
+}
+function closeConfirm(accepted) {
+  $('confirm-overlay').classList.remove('active');
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  if (resolve) resolve(accepted);
+}
+async function confirmReplaceIfNeeded(src) {
+  const existing = findSavedMatch(src.name, src.release, src.route);
+  if (!existing || sameMedRecord(existing, src)) return true;
+  return askReplaceMed(existing);
+}
+$('confirm-replace').addEventListener('click', () => { playReplace(); closeConfirm(true); });
+$('confirm-cancel').addEventListener('click', () => { playCancel(); closeConfirm(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('confirm-overlay').classList.contains('active')) { playCancel(); closeConfirm(false); }
+});
+
 function renderSaved() {
-  const list = liveMeds().sort((a, b) => a.name.localeCompare(b.name));
+  const list = liveMeds().sort((a, b) => a.name.localeCompare(b.name) || (a.release || '').localeCompare(b.release || '') || (a.route || '').localeCompare(b.route || ''));
   $('saved-card').classList.toggle('hidden', !list.length);
   $('saved-list').innerHTML = list.map(m => `
     <div class="saved-row" data-med="${m.id}">

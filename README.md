@@ -44,13 +44,15 @@ The choices are Oral, Sublingual, Buccal, Intranasal, Inhaled, Transdermal, Rect
 
 Saved medications appear at the top of the Dose tab. A saved medication keeps its name, timings, icon, route and release profile, but **not the dose amount**, so you enter a fresh dose each time. Tap one to fill in the form; the cursor goes straight to **Dose**. Tap **×** to remove it from the list. (**Again** in History is different: it repeats that exact dose.) Each active dose card on the Now tab also has a **Saved** switch next to **Remove**, so you can save or unsave a medication from there. Removing a saved medication never touches your history.
 
+A saved medication is identified by its **name, release profile and route together**, so several formulations of the same drug can sit in the list side by side — for example dextroamphetamine IR and ER, or the same medication taken orally and sublingually. Saving a combination that is already in the list, with different timings or icon, opens a small **Already Saved** menu: **Replace** updates the previous entry, **Cancel** leaves everything as it was. Saving the exact same combination again changes nothing and asks nothing. The **Saved** switch on a Now card follows the same rule: it saves or unsaves that exact formulation and route, never a different one.
+
 ### Time formats
 
 In **Decimal** a day has 10 hours of 100 minutes of 100 seconds, so 5:00 is midday. Durations follow the same format. One decimal hour is 2 h 24 min, and one decimal minute is 86.4 seconds. If you switch the time format while filling in a dose, the values convert automatically.
 
 ### Sounds and alerts
 
-Every button makes the same mechanical click as the Decimal Clock. The phase alerts use its four alarm sounds: **Chime**, **Bell**, **Pulse** and **Digital**. Alerts fire when a dose reaches its peak, when the come-down starts, and when it has worn off. Some sounds are new but in the same style: a rising chime when you log a dose, a two-step blip for the save switch, a falling tone when you remove something, and a soft bell after **Sync Now**.
+Every button makes the same mechanical click as the Decimal Clock. The phase alerts use its four alarm sounds: **Chime**, **Bell**, **Pulse** and **Digital**. Alerts fire when a dose reaches its peak, when the come-down starts, and when it has worn off. Some sounds are new but in the same style: a rising chime when you log a dose, a two-step blip for the save switch, a falling tone when you remove something, and a soft bell after **Sync Now**. The **Already Saved** menu adds three more in the same family: a soft two-note prompt when it opens, a quick up-down-up chime on **Replace**, and a gentle falling tone on **Cancel**.
 
 Alerts only play while the app is open. Phase changes that happened while it was closed are skipped, so you don't get a burst of late alerts.
 
